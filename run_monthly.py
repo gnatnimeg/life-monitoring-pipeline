@@ -3,7 +3,7 @@
     python run_monthly.py --month 2026-12      # one reporting month
     python run_monthly.py --all                # every month in config.yaml
 
-Steps: data checks -> exposure and A/E -> reserves -> Excel report. The synthetic data is
+Steps: data checks -> exposure and A/E -> reserves -> commentary -> Excel report. The synthetic data is
 generated first if data/raw/ is empty. Each run is logged, with its duration, in
 output/run_log.json.
 """
@@ -14,12 +14,15 @@ from datetime import datetime
 from pathlib import Path
 from time import perf_counter
 
+import pandas as pd
+
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
 import make_assumptions  # noqa: E402
 from ae import ae_table  # noqa: E402
 from checks import load_raw, months_from_command_line, run_checks, save_table  # noqa: E402
+from commentary import write_commentary  # noqa: E402
 from generate_data import Assumptions, generate, load_config, month_bounds  # noqa: E402
 from report_excel import report_path, write_report  # noqa: E402
 from reserves import reserve_movement  # noqa: E402
@@ -46,10 +49,13 @@ def run_month(month):
     policies, events, checks = run_checks(raw_policies, raw_events, month)
     ae = ae_table(policies, events, month, cfg, assume)
     reserves = reserve_movement(policies, events, month, cfg, assume)
+    commentary = write_commentary(ae, checks, month, cfg["flags"])
     for name, table in (("checks", checks), ("clean_policies", policies), ("clean_events", events),
-                        ("ae", ae), ("reserves", reserves)):
+                        ("ae", ae), ("reserves", reserves),
+                        ("commentary", pd.DataFrame({"commentary": commentary}))):
         save_table(name, month, table)
-    path = write_report(report_path(month), month, cfg, assume, policies, events, checks, ae, reserves)
+    path = write_report(report_path(month), month, cfg, assume, policies, events, checks, ae, reserves,
+                        commentary)
 
     return {
         "month": month,

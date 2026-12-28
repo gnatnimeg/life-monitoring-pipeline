@@ -4,6 +4,7 @@ import pytest
 
 from ae import ae_table
 from checks import load_raw, run_checks
+from commentary import write_commentary
 from generate_data import Assumptions, generate
 from report_excel import write_report
 from reserves import MOVEMENT, reserve_movement
@@ -20,7 +21,8 @@ def run(small_cfg, tmp_path):
     policies, events, checks = run_checks(*load_raw(tmp_path), MONTH)
     ae = ae_table(policies, events, MONTH, small_cfg, assume)
     reserves = reserve_movement(policies, events, MONTH, small_cfg, assume)
-    inputs = (MONTH, small_cfg, assume, policies, events, checks, ae, reserves)
+    commentary = write_commentary(ae, checks, MONTH, small_cfg["flags"])
+    inputs = (MONTH, small_cfg, assume, policies, events, checks, ae, reserves, commentary)
     path = write_report(tmp_path / "report.xlsx", *inputs)
     return path, inputs
 
@@ -63,6 +65,13 @@ def test_reserves_and_checks_equal_stages_2_and_4(run):
         assert shown == [r["month"], *(r[c] for c in MOVEMENT), 0]
     for i, r in enumerate(checks.itertuples()):
         assert [c.value for c in book["Data_Checks"][6 + i]][:4] == [r.code, r.check, r.rows_affected, r.status]
+
+
+def test_summary_shows_the_commentary(run):
+    path, inputs = run
+    sheet = openpyxl.load_workbook(path, data_only=True)["Summary"]
+    sentences = inputs[8]
+    assert [sheet.cell(5 + i, 1).value for i in range(len(sentences))] == sentences
 
 
 def test_calculated_cells_are_live_formulas(run):

@@ -55,6 +55,10 @@ METHODOLOGY = [
     ("False alarms", "About 30 cells are tested at the 95% level, so one or two flags by chance are normal. A red cell "
                      "is treated as a finding only if it is red year to date and was red in at least two consecutive "
                      "months."),
+    ("Commentary", "Written by fixed rules, not by AI. Among the products and channels that qualify as a finding, the one "
+                   "furthest from 100% is reported first. Its policies are then set aside and the rest is tested again, "
+                   "so a segment that is red only because of another one is not reported. Findings are listed by the "
+                   "difference between actual and expected amount."),
     ("Mix effects", "A total, or a cell that cuts across segments, can be red because of one segment inside it. Read "
                     "mortality by product and lapse by channel before drawing a conclusion from a total."),
     ("Mortality by month", "Mortality by product x channel has fewer than 5 expected deaths a month, so it is shown year "
@@ -73,10 +77,10 @@ METHODOLOGY = [
 class Report:
     """Holds the workbook, its formats and the results, so each sheet is one short method."""
 
-    def __init__(self, path, month, cfg, assume, policies, events, checks, ae, reserves):
+    def __init__(self, path, month, cfg, assume, policies, events, checks, ae, reserves, commentary):
         self.month, self.cfg, self.assume = month, cfg, assume
         self.policies, self.events, self.checks = policies, events, checks
-        self.reserves = reserves
+        self.reserves, self.commentary = reserves, commentary
         self.results = {tuple(r[:7]): r for r in ae.itertuples(index=False)}
         self.months = sorted(ae["month"].unique())
         self.month_name = pd.Timestamp(month).strftime("%B %Y")
@@ -482,15 +486,26 @@ class Report:
         ws.set_column(0, 0, 32)
         ws.set_column(1, 12, 11.5)
 
+        ws.freeze_panes(2, 0)
+
+        # Automatic commentary, most important first
+        self.section(ws, 3, "Commentary (rule-based, see Methodology)")
+        row = 4
+        for sentence in self.commentary:
+            ws.merge_range(row, 0, row, 12, sentence, self.fmt(text_wrap=True))
+            ws.set_row(row, 14 * math.ceil(len(sentence) / 205) + 4)
+            row += 1
+
         # A/E, month and year to date side by side
-        self.section(ws, 3, "Actual vs expected")
+        row += 1
+        self.section(ws, row, "Actual vs expected")
         band = self.fmt(bold=True, font_color=HEAD, align="center", bottom=1, bottom_color=RULE)
-        ws.merge_range(4, 1, 4, 6, self.month_name, band)
-        ws.merge_range(4, 7, 4, 12, "Year to date", band)
+        ws.merge_range(row + 1, 1, row + 1, 6, self.month_name, band)
+        ws.merge_range(row + 1, 7, row + 1, 12, "Year to date", band)
         columns = ["Actual", "Expected", "A/E", "95% CI low", "95% CI high", "Flag"]
-        self.header_row(ws, 5, ["", *columns, *columns])
-        ws.freeze_panes(6, 1)
-        row = 6
+        self.header_row(ws, row + 2, ["", *columns, *columns])
+        row += 3
+        top = row
         for study in ("mortality", "lapse"):
             sheet, noun = f"AE_{study.capitalize()}", {"mortality": "Mortality", "lapse": "Lapse"}[study]
             for amount in (False, True):
@@ -498,8 +513,8 @@ class Report:
                 for basis, first in (("month", 1), ("ytd", 7)):
                     self.summary_ae(ws, row, first, sheet, where[study][basis][ALL], self.result(study, basis, "total"), amount)
                 row += 1
-        self.status_colours(ws, 6, row - 1, 6)
-        self.status_colours(ws, 6, row - 1, 12)
+        self.status_colours(ws, top, row - 1, 6)
+        self.status_colours(ws, top, row - 1, 12)
 
         # Which segments drive the totals
         row += 1
@@ -575,9 +590,9 @@ class Report:
                 ws.write(row, first + i, "n/a", self.fmt(font_color=MUTED, align="right" if i < 5 else "center"))
 
 
-def write_report(path, month, cfg, assume, policies, events, checks, ae, reserves):
+def write_report(path, month, cfg, assume, policies, events, checks, ae, reserves, commentary):
     """Build the whole workbook for one reporting month."""
-    report = Report(path, month, cfg, assume, policies, events, checks, ae, reserves)
+    report = Report(path, month, cfg, assume, policies, events, checks, ae, reserves, commentary)
     where = {
         "mortality": report.ae_sheet("AE_Mortality", "mortality", "Mortality: actual vs expected",
                                      "Read year to date. The interval and flag are for A/E by number of deaths."),
