@@ -2,3 +2,4 @@
 __pycache__/
 .pytest_cache/
 data/processed/clean_*.csv
+data/processed/policy_months_*.csv

@@ -128,20 +128,24 @@ def run_checks(policies, events, month):
     return policies, events, pd.DataFrame(rows)
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Run the data quality checks.")
+def months_from_command_line(description):
+    """Read --month YYYY-MM or --all, and return the list of reporting months."""
+    parser = argparse.ArgumentParser(description=description)
     which = parser.add_mutually_exclusive_group(required=True)
     which.add_argument("--month", help="reporting month, e.g. 2026-12")
     which.add_argument("--all", action="store_true", help="every month in config.yaml")
     args = parser.parse_args()
-
     period = load_config()["period"]
     months = [str(m) for m in pd.period_range(period["start"], period["end"], freq="M")]
-    if not args.all:
-        if args.month not in months:
-            parser.error(f"--month must be between {months[0]} and {months[-1]}")
-        months = [args.month]
+    if args.all:
+        return months
+    if args.month not in months:
+        parser.error(f"--month must be between {months[0]} and {months[-1]}")
+    return [args.month]
 
+
+def main():
+    months = months_from_command_line("Run the data quality checks.")
     out = ROOT / "data/processed"
     raw_policies, raw_events = load_raw()
     for month in months:

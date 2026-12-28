@@ -11,6 +11,8 @@ assumptions:
   mortality_label: "Gompertz-Makeham (illustrative, NOT TMI IV)"
   # When the official TMI IV table is available, save it as
   # assumptions/mortality_tmi4.csv (usia,q_male,q_female) and change both lines above.
+  # TO VERIFY FIRST: this code looks up q by age LAST birthday. If TMI IV is tabulated by age
+  # nearest birthday, the lookup must be adjusted, otherwise expected deaths are biased.
   lapse_file: assumptions/lapse.csv
   lapse_label: "Assumed for illustration"
   valuation_interest: 0.06
@@ -26,6 +28,9 @@ flags:                      # used from Stage 3 onwards
   min_expected: 5           # below this the cell is grey (not enough data)
   credibility_z: 1.645
   credibility_k: 0.05
+  # A red cell is reported as a finding only if it is red year to date AND was red in at
+  # least this many consecutive months. Used by the commentary (Stage 6).
+  finding_consecutive_months: 2
 
 portfolio:
   # 100,000 rather than 20,000: with 20,000 policies Term Life expects only about 1.4 deaths
