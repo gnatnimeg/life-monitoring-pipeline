@@ -30,8 +30,8 @@ A lapse simply releases the reserve. In practice a surrender value would usually
 import numpy as np
 import pandas as pd
 
-from checks import load_raw, months_from_command_line, run_checks
-from generate_data import ROOT, Assumptions, add_years, full_years, load_config, month_bounds
+from checks import load_raw, months_from_command_line, run_checks, save_table
+from generate_data import Assumptions, add_years, full_years, load_config, month_bounds
 
 PAYS_AT_END = {"Term Life": 0, "Endowment": 1, "Whole Life": 1}
 PROFILE = ["product", "sex", "issue_age", "term_years"]
@@ -125,7 +125,7 @@ def main():
     for month in months_from_command_line("Calculate the reserve movement."):
         policies, events, _ = run_checks(*raw, month)
         table = reserve_movement(policies, events, month, cfg, assume)
-        table.to_csv(ROOT / f"data/processed/reserves_{month}.csv", index=False, lineterminator="\n")
+        save_table("reserves", month, table)
         print(f"\n{month}, Rp billion (check in Rp)")
         shown = table.set_index("month")
         shown[MOVEMENT] = (shown[MOVEMENT] / 1e9).round(1)

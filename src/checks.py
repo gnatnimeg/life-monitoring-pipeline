@@ -33,6 +33,13 @@ def load_raw(raw_dir=ROOT / "data/raw"):
     return policies, events
 
 
+def save_table(name, month, table):
+    """Write one result table to data/processed/, always in the same format."""
+    path = ROOT / f"data/processed/{name}_{month}.csv"
+    table.to_csv(path, index=False, date_format="%Y-%m-%d", float_format="%.10g", lineterminator="\n")
+    return path
+
+
 def inforce_count(policies, events, at):
     """Policies issued before `at` whose terminal event, if any, is not before `at`."""
     exit_date = policies["policy_id"].map(events.set_index("policy_id")["event_date"])
@@ -88,21 +95,29 @@ def clean(policies, events, month_end):
     return policies, events, [c01, c02, c03, c04, c05]
 
 
-def reconcile_inforce(policies, events, month):
-    """C06: opening + new - deaths - lapses - maturities = closing.
+def inforce_movement(policies, events, month):
+    """Number of policies: opening + new - deaths - lapses - maturities against closing.
 
     Opening and closing are counted from policy and event DATES, while the movement
     comes from event_month, so the two sides are independent of each other.
     """
     first, next_first = month_bounds(month)
-    opening = inforce_count(policies, events, first)
-    closing = inforce_count(policies, events, next_first)
-    new = int((policies["issue_date"] >= first).sum())
     moved = events.loc[events["event_month"] == month, "event_type"].value_counts()
-    death, lapse, maturity = (int(moved.get(k, 0)) for k in ("death", "lapse", "maturity"))
-    difference = opening + new - death - lapse - maturity - closing
-    detail = (f"{opening} opening + {new} new - {death} deaths - {lapse} lapses "
-              f"- {maturity} maturities - {closing} closing = {difference}")
+    out = {"opening": inforce_count(policies, events, first),
+           "new": int((policies["issue_date"] >= first).sum()),
+           **{k: int(moved.get(k, 0)) for k in ("death", "lapse", "maturity")},
+           "closing": inforce_count(policies, events, next_first)}
+    out["difference"] = (out["opening"] + out["new"] - out["death"] - out["lapse"]
+                         - out["maturity"] - out["closing"])
+    return out
+
+
+def reconcile_inforce(policies, events, month):
+    """C06: the in-force movement must leave no difference."""
+    m = inforce_movement(policies, events, month)
+    difference = m["difference"]
+    detail = (f"{m['opening']:,} opening + {m['new']:,} new - {m['death']:,} deaths - {m['lapse']:,} lapses "
+              f"- {m['maturity']:,} maturities - {m['closing']:,} closing = {difference:,}")
     return result("C06", "In-force reconciliation", pd.Series(dtype=str), detail,
                   affected=abs(difference), if_found="FAIL")
 
@@ -114,7 +129,7 @@ def reconcile_claims(policies, events, month):
     due = sum_assured.where(rows["event_type"] == "death", 0)
     wrong = rows["claim_amount"] != due
     paid = rows["claim_amount"].sum()
-    detail = f"Claims {paid:.0f} - sum assured of deaths {due.sum():.0f} = {paid - due.sum():.0f}"
+    detail = f"Claims {paid:,.0f} - sum assured of deaths {due.sum():,.0f} = {paid - due.sum():,.0f}"
     return result("C07", "Claim reconciliation", rows.loc[wrong, "policy_id"], detail)
 
 
@@ -146,13 +161,11 @@ def months_from_command_line(description):
 
 def main():
     months = months_from_command_line("Run the data quality checks.")
-    out = ROOT / "data/processed"
     raw_policies, raw_events = load_raw()
     for month in months:
         policies, events, table = run_checks(raw_policies, raw_events, month)
         for name, frame in (("checks", table), ("clean_policies", policies), ("clean_events", events)):
-            frame.to_csv(out / f"{name}_{month}.csv", index=False, date_format="%Y-%m-%d",
-                         lineterminator="\n")
+            save_table(name, month, frame)
         print(f"\n{month}: {len(policies):,} usable policies, {len(events):,} usable events")
         print(table[["code", "check", "rows_affected", "status", "detail"]].to_string(index=False))
 

@@ -19,9 +19,9 @@ import numpy as np
 import pandas as pd
 from scipy.stats import chi2
 
-from checks import load_raw, months_from_command_line, run_checks
+from checks import load_raw, months_from_command_line, run_checks, save_table
 from exposure import policy_months, with_exits
-from generate_data import ROOT, Assumptions, load_config
+from generate_data import Assumptions, load_config
 
 SLICES = {
     "total": [],
@@ -126,8 +126,7 @@ def main():
     for month in months_from_command_line("Calculate A/E for mortality and lapse."):
         policies, events, _ = run_checks(*raw, month)
         table = ae_table(policies, events, month, cfg, assume)
-        table.to_csv(ROOT / f"data/processed/ae_{month}.csv", index=False,
-                     float_format="%.10g", lineterminator="\n")
+        save_table("ae", month, table)
         now = table[(table["month"] == month) & table["slice"].isin(["total", "product", "channel"])]
         print(f"\n{month}")
         print(now[["decrement", "basis", "product", "channel", "actual", "expected", "ae",

@@ -2,17 +2,19 @@
 
 **All data in this repository is synthetic.** No real policyholder or company data is used.
 
-Work in progress. Stages 1-4 (synthetic data, data quality checks, exposure and A/E, reserves) are in place:
+Work in progress. Stages 1-5 (synthetic data, data quality checks, exposure and A/E, reserves, Excel report) are
+in place:
 
 ```
 pip install -r requirements.txt
-python src/make_assumptions.py   # builds the illustrative mortality table
-python src/generate_data.py      # writes data/raw/policies.csv and events.csv
-python src/checks.py --all        # writes data/processed/checks_YYYY-MM.csv
-python src/ae.py --all            # writes data/processed/ae_YYYY-MM.csv
-python src/reserves.py --all      # writes data/processed/reserves_YYYY-MM.csv
+python run_monthly.py --month 2026-12    # one month: output/Monthly_Monitoring_2026-12.xlsx
+python run_monthly.py --all              # January to December
 pytest
 ```
+
+Each step can also be run on its own: `src/generate_data.py`, `src/checks.py`, `src/exposure.py`,
+`src/ae.py` and `src/reserves.py`. In the workbook, A/E, intervals, flags, totals and checks are
+live formulas, so every figure can be traced.
 
 Settings, built-in deviations and inserted data errors are all listed in `config/config.yaml`.
 

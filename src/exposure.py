@@ -19,8 +19,8 @@ Age (last birthday) and policy year are taken once a month, at the first active 
 import numpy as np
 import pandas as pd
 
-from checks import load_raw, months_from_command_line, run_checks
-from generate_data import DAY, ROOT, Assumptions, add_years, full_years, load_config, month_bounds
+from checks import load_raw, months_from_command_line, run_checks, save_table
+from generate_data import DAY, Assumptions, add_years, full_years, load_config, month_bounds
 
 DAYS_PER_YEAR = 365
 
@@ -77,8 +77,7 @@ def main():
     for month in months_from_command_line("Build the policy-month table."):
         policies, events, _ = run_checks(*raw, month)
         table = policy_months(with_exits(policies, events), month, assume)
-        path = ROOT / f"data/processed/policy_months_{month}.csv"
-        table.to_csv(path, index=False, float_format="%.10g", lineterminator="\n")
+        path = save_table("policy_months", month, table)
         print(f"{month}: {len(table):,} policies, {table['exposure'].sum():,.1f} policy-years, "
               f"{table['death'].sum()} deaths, {table['lapse'].sum()} lapses -> {path.name}")
 

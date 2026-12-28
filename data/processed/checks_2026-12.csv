@@ -4,5 +4,5 @@ C02,Implausible age,8,WARN,Policy and its events excluded,P0003317;P0006731;P001
 C03,Event before issue date,6,WARN,"Event excluded, policy kept in force",P0104326;P0027134;P0112012;P0122578;P0034814
 C04,Missing value,8,WARN,Policy and its events excluded (sum_assured 8),P0005674;P0013370;P0045151;P0054720;P0065919
 C05,More than one terminal event,0,PASS,Earliest event kept,
-C06,In-force reconciliation,0,PASS,116512 opening + 1645 new - 28 deaths - 913 lapses - 203 maturities - 117013 closing = 0,
-C07,Claim reconciliation,0,PASS,Claims 7788000000 - sum assured of deaths 7788000000 = 0,
+C06,In-force reconciliation,0,PASS,"116,512 opening + 1,645 new - 28 deaths - 913 lapses - 203 maturities - 117,013 closing = 0",
+C07,Claim reconciliation,0,PASS,"Claims 7,788,000,000 - sum assured of deaths 7,788,000,000 = 0",

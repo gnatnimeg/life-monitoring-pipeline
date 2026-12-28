@@ -1,0 +1,138 @@
+{
+  "run_at": "2026-12-29T02:40:53+07:00",
+  "seconds": 10.5,
+  "months": [
+    {
+      "month": "2026-01",
+      "policy_rows": 101983,
+      "event_rows": 829,
+      "checks_run": 7,
+      "checks_not_passed": 3,
+      "checks_failed": 0,
+      "rows_with_a_problem": 18,
+      "report": "output/Monthly_Monitoring_2026-01.xlsx",
+      "seconds": 1.1
+    },
+    {
+      "month": "2026-02",
+      "policy_rows": 103913,
+      "event_rows": 1636,
+      "checks_run": 7,
+      "checks_not_passed": 3,
+      "checks_failed": 0,
+      "rows_with_a_problem": 20,
+      "report": "output/Monthly_Monitoring_2026-02.xlsx",
+      "seconds": 1.2
+    },
+    {
+      "month": "2026-03",
+      "policy_rows": 106562,
+      "event_rows": 2528,
+      "checks_run": 7,
+      "checks_not_passed": 3,
+      "checks_failed": 0,
+      "rows_with_a_problem": 21,
+      "report": "output/Monthly_Monitoring_2026-03.xlsx",
+      "seconds": 1.5
+    },
+    {
+      "month": "2026-04",
+      "policy_rows": 109153,
+      "event_rows": 3426,
+      "checks_run": 7,
+      "checks_not_passed": 4,
+      "checks_failed": 0,
+      "rows_with_a_problem": 22,
+      "report": "output/Monthly_Monitoring_2026-04.xlsx",
+      "seconds": 1.7
+    },
+    {
+      "month": "2026-05",
+      "policy_rows": 111996,
+      "event_rows": 4342,
+      "checks_run": 7,
+      "checks_not_passed": 4,
+      "checks_failed": 0,
+      "rows_with_a_problem": 22,
+      "report": "output/Monthly_Monitoring_2026-05.xlsx",
+      "seconds": 1.8
+    },
+    {
+      "month": "2026-06",
+      "policy_rows": 114242,
+      "event_rows": 5268,
+      "checks_run": 7,
+      "checks_not_passed": 4,
+      "checks_failed": 0,
+      "rows_with_a_problem": 22,
+      "report": "output/Monthly_Monitoring_2026-06.xlsx",
+      "seconds": 2.0
+    },
+    {
+      "month": "2026-07",
+      "policy_rows": 116709,
+      "event_rows": 6325,
+      "checks_run": 7,
+      "checks_not_passed": 4,
+      "checks_failed": 0,
+      "rows_with_a_problem": 22,
+      "report": "output/Monthly_Monitoring_2026-07.xlsx",
+      "seconds": 2.3
+    },
+    {
+      "month": "2026-08",
+      "policy_rows": 119597,
+      "event_rows": 7558,
+      "checks_run": 7,
+      "checks_not_passed": 4,
+      "checks_failed": 0,
+      "rows_with_a_problem": 25,
+      "report": "output/Monthly_Monitoring_2026-08.xlsx",
+      "seconds": 2.5
+    },
+    {
+      "month": "2026-09",
+      "policy_rows": 122466,
+      "event_rows": 8703,
+      "checks_run": 7,
+      "checks_not_passed": 4,
+      "checks_failed": 0,
+      "rows_with_a_problem": 27,
+      "report": "output/Monthly_Monitoring_2026-09.xlsx",
+      "seconds": 2.7
+    },
+    {
+      "month": "2026-10",
+      "policy_rows": 124722,
+      "event_rows": 9927,
+      "checks_run": 7,
+      "checks_not_passed": 4,
+      "checks_failed": 0,
+      "rows_with_a_problem": 31,
+      "report": "output/Monthly_Monitoring_2026-10.xlsx",
+      "seconds": 2.9
+    },
+    {
+      "month": "2026-11",
+      "policy_rows": 127640,
+      "event_rows": 11106,
+      "checks_run": 7,
+      "checks_not_passed": 4,
+      "checks_failed": 0,
+      "rows_with_a_problem": 32,
+      "report": "output/Monthly_Monitoring_2026-11.xlsx",
+      "seconds": 3.1
+    },
+    {
+      "month": "2026-12",
+      "policy_rows": 129286,
+      "event_rows": 12251,
+      "checks_run": 7,
+      "checks_not_passed": 4,
+      "checks_failed": 0,
+      "rows_with_a_problem": 34,
+      "report": "output/Monthly_Monitoring_2026-12.xlsx",
+      "seconds": 3.4
+    }
+  ]
+}
