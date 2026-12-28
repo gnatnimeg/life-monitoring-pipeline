@@ -1,0 +1,75 @@
+# Monthly Life Insurance Monitoring Pipeline - single source of settings.
+# ALL DATA IN THIS PROJECT IS SYNTHETIC.
+
+seed: 2026
+period:
+  start: "2026-01"
+  end: "2026-12"
+
+assumptions:
+  mortality_file: assumptions/mortality_illustrative.csv
+  mortality_label: "Gompertz-Makeham (illustrative, NOT TMI IV)"
+  # When the official TMI IV table is available, save it as
+  # assumptions/mortality_tmi4.csv (usia,q_male,q_female) and change both lines above.
+  lapse_file: assumptions/lapse.csv
+  lapse_label: "Assumed for illustration"
+  valuation_interest: 0.06
+
+  # mu(x) = A + B * c^x, used only to build mortality_illustrative.csv
+  illustrative_mortality:
+    max_age: 110
+    male:   {A: 0.0005, B: 0.000022, c: 1.10}
+    female: {A: 0.0004, B: 0.000013, c: 1.10}
+
+flags:                      # used from Stage 3 onwards
+  confidence_level: 0.95
+  min_expected: 5           # below this the cell is grey (not enough data)
+  credibility_z: 1.645
+  credibility_k: 0.05
+
+portfolio:
+  # 100,000 rather than 20,000: with 20,000 policies Term Life expects only about 1.4 deaths
+  # a month, too few for any A/E conclusion.
+  initial_inforce: 100000
+  issue_from: "2010-01-01"
+  issue_to: "2025-12-31"
+  new_business_per_month: [1500, 3000]        # uniform, inclusive
+  sex_mix: {M: 0.55, F: 0.45}
+  channel_mix: {Agency: 0.50, Bancassurance: 0.35, Digital: 0.15}
+  product_mix: {Term Life: 0.40, Whole Life: 0.25, Endowment: 0.35}
+  issue_age: {min: 18, max: 60, beta_a: 2.2, beta_b: 3.2}   # skewed to 25-45
+  sum_assured: {median: 250000000, sigma: 0.70, min: 25000000, max: 5000000000, round_to: 1000000}
+  term_years:
+    Term Life: [10, 15, 20, 30]
+    Endowment: [10, 15, 20]
+    # Whole Life covers to whole_life_end_age
+  max_expiry_age: 80
+  whole_life_end_age: 100
+  # annual premium = SA * rate_at_35 * exp(age_slope * (issue_age - 35)); illustrative only
+  premium:
+    Term Life:  {rate_at_35: 0.004, age_slope: 0.060}
+    Whole Life: {rate_at_35: 0.014, age_slope: 0.040}
+    Endowment:  {rate_at_35: 0.055, age_slope: 0.008}
+
+# Deviations deliberately built into the simulated experience.
+# The assumption tables are NOT changed, so A/E should find these.
+deviations:
+  - id: D1
+    decrement: death
+    where: {product: Term Life}
+    multiplier: 2.00          # x1.25 from July would turn red only about 1 time in 5
+    from_month: "2026-07"
+  - id: D2
+    decrement: lapse
+    where: {channel: Bancassurance}
+    multiplier: 1.40
+    from_month: "2026-07"
+
+# Data errors deliberately inserted into the raw files (one error per policy).
+# The affected policy_ids are written to data/raw/injected_errors.csv (answer key for tests).
+data_errors:
+  duplicate_policy: 12          # C01: exact copy of a policy row
+  negative_issue_age: 4         # C02: date of birth after issue date
+  age_over_100: 4               # C02: date of birth in the wrong century
+  event_before_issue: 6         # C03: lapse dated before issue_date
+  missing_sum_assured: 8        # C04: blank sum_assured
