@@ -2,7 +2,7 @@
 
 **All data in this repository is synthetic.** No real policyholder or company data is used.
 
-Work in progress. Stages 1-3 (synthetic data, data quality checks, exposure and A/E) are in place:
+Work in progress. Stages 1-4 (synthetic data, data quality checks, exposure and A/E, reserves) are in place:
 
 ```
 pip install -r requirements.txt
@@ -10,6 +10,7 @@ python src/make_assumptions.py   # builds the illustrative mortality table
 python src/generate_data.py      # writes data/raw/policies.csv and events.csv
 python src/checks.py --all        # writes data/processed/checks_YYYY-MM.csv
 python src/ae.py --all            # writes data/processed/ae_YYYY-MM.csv
+python src/reserves.py --all      # writes data/processed/reserves_YYYY-MM.csv
 pytest
 ```
 
@@ -37,6 +38,15 @@ Poisson (Garwood) interval; A/E by amount has none, because claim sizes vary too
 2026. The original design was 20,000 policies with Term Life mortality x1.25. That expects only
 about 16 Term Life deaths a year, so the deviation would have turned red (year to date) in about
 6% of simulations. With 100,000 policies and x2.00 it does so in about 99%.
+
+**Reserves.** Net premium reserve per policy at 6% interest, with death benefits paid at the end
+of the policy year and level yearly premiums. Between anniversaries it includes the unearned net
+premium: `V(t+s) = (1-s) * (V(t) + P) + s * V(t+1)`. Each reserve is rounded to whole rupiah, so
+the movement reconciles to exactly zero; an event booked in the wrong month breaks it.
+
+Simplifications: this is not a PSAK 117 liability (no BEL, RA or CSM), and it has no expenses and
+no lapse assumption. A lapse only releases the reserve, whereas in practice a surrender value
+would usually be paid.
 
 **Mortality table.** Illustrative Gompertz-Makeham, not TMI IV. Rates are looked up by age last
 birthday; the age definition of TMI IV must be verified before switching to it.
