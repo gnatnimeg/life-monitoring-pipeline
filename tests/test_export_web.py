@@ -1,5 +1,6 @@
 """The web files hold the same figures as the Excel report."""
 import json
+import re
 
 import openpyxl
 import pandas as pd
@@ -8,9 +9,9 @@ import pytest
 from ae import ae_table
 from checks import load_raw, run_checks
 from commentary import write_commentary
-from export_web import CELL_COLUMNS, PREVIEW_ROWS, page_wording, write_month, write_site
+from export_web import CELL_COLUMNS, FORMULAS, PREVIEW_ROWS, page_wording, write_month, write_site
 from generate_data import Assumptions, generate
-from report_excel import write_report
+from report_excel import METHODOLOGY, write_report
 from reserves import MOVEMENT, reserve_movement
 
 MONTH = "2026-08"
@@ -86,3 +87,13 @@ def test_every_download_and_month_in_the_index_exists(site):
     assert set(index["downloads"]) == {"data_example.csv", f"Monthly_Monitoring_{MONTH}.xlsx"}
     for name, size in index["downloads"].items():
         assert (web / "downloads" / name).stat().st_size == size
+
+
+def test_the_methodology_has_the_words_of_the_excel_report_and_every_formula_in_tex(site):
+    web, _, _ = site
+    methodology = read(web, "index")["methodology"]
+    drawn = [part for _, parts in methodology for part in parts if isinstance(part, dict)]
+    words = [part for _, parts in methodology for part in parts if isinstance(part, str)]
+    assert [(topic, "".join(p if isinstance(p, str) else p["text"] for p in parts)) for topic, parts in methodology] == METHODOLOGY
+    assert sorted(part["text"] for part in drawn) == sorted(words for words, _, _ in FORMULAS)
+    assert not [part for part in words if re.search("[√²μν]| = ", part)]      # a formula that is still plain text

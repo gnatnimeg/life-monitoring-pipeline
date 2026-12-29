@@ -3,7 +3,7 @@
 One Python command checks the monthly policy data, compares actual deaths and lapses with the
 assumptions, reconciles the reserve, and writes an Excel report and a web dashboard.
 
-**[Open the dashboard](https://life-monitoring-pipeline-web.vercel.app/)**
+**[Open the dashboard](https://life-monitoring-pipeline.vercel.app/)**
 
 **All data in this repository is synthetic.** No real policyholder or company data is used.
 

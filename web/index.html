@@ -64,25 +64,25 @@
       <div class="panel" id="step2" hidden>
         <p>Seven checks run before anything is calculated. Rows that cannot be used are excluded and counted. The policies
           in force must reconcile exactly:</p>
-        <p class="formula">opening + new &minus; deaths &minus; lapses &minus; maturities &minus; closing = 0</p>
+        <p class="formula" data-tex="\text{opening} + \text{new} - \text{deaths} - \text{lapses} - \text{maturities} - \text{closing} = 0">opening + new &minus; deaths &minus; lapses &minus; maturities &minus; closing = 0</p>
       </div></li>
     <li><button type="button" aria-expanded="false" aria-controls="step3"><b>Exposure</b><span data-step="exposure"></span></button>
       <div class="panel" id="step3" hidden>
         <p>How long each policy was at risk. A policy that lapses halfway through the month counts for half the month.</p>
-        <p class="formula">exposure = days in force in the month / 365</p>
+        <p class="formula" data-tex="\text{exposure} = \frac{\text{days in force in the month}}{365}">exposure = days in force in the month / 365</p>
       </div></li>
     <li><button type="button" aria-expanded="false" aria-controls="step4"><b>Actual vs expected (A/E)</b><span data-step="ae"></span></button>
       <div class="panel" id="step4" hidden>
         <p>Expected deaths use the mortality table, expected lapses the lapse table. An A/E of 100% means the experience
           matches the assumption. If the 95% interval includes 100%, the difference may be due to chance.</p>
-        <p class="formula">E = &Sigma; exposure &times; &mu;, with &mu; = &minus;ln(1 &minus; q)</p>
-        <p class="formula">95% interval = &chi;&sup2;(2.5%; 2A) / 2E &nbsp;to&nbsp; &chi;&sup2;(97.5%; 2A + 2) / 2E</p>
+        <p class="formula" data-tex="E = \sum \text{exposure} \times \mu \quad\allowbreak\text{with}\quad {\mu = -\ln(1 - q)}">E = &Sigma; exposure &times; &mu;, with &mu; = &minus;ln(1 &minus; q)</p>
+        <p class="formula" data-tex="\text{95\% interval} = \frac{\chi^2_{2.5\%;\,2A}}{2E} \ \text{ to }\ \frac{\chi^2_{97.5\%;\,2A + 2}}{2E}">95% interval = &chi;&sup2;(2.5%; 2A) / 2E &nbsp;to&nbsp; &chi;&sup2;(97.5%; 2A + 2) / 2E</p>
       </div></li>
     <li><button type="button" aria-expanded="false" aria-controls="step5"><b>Reserve</b><span data-step="reserve"></span></button>
       <div class="panel" id="step5" hidden>
         <p>A net premium reserve for each policy, and the reasons why the total moved during the month. This is not a
           PSAK&nbsp;117 liability. Between policy anniversaries:</p>
-        <p class="formula">V(t + s) = (1 &minus; s) &times; (V(t) + P) + s &times; V(t + 1)</p>
+        <p class="formula" data-tex="V(t + s) = {(1 - s) \times \bigl(V(t) + P\bigr)} + {s \times V(t + 1)}">V(t + s) = (1 &minus; s) &times; (V(t) + P) + s &times; V(t + 1)</p>
       </div></li>
     <li><button type="button" aria-expanded="false" aria-controls="step6"><b>Report</b><span data-step="report"></span></button>
       <div class="panel" id="step6" hidden>

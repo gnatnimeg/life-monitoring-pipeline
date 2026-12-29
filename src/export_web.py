@@ -10,6 +10,7 @@ Called by run_monthly.py with the same tables as the Excel report, so both show 
 """
 import json
 import math
+import re
 import shutil
 
 import pandas as pd
@@ -37,6 +38,32 @@ DICTIONARY = {
     "event_date": "Date of the event",
     "claim_amount": "Claim paid on death, in rupiah; 0 for other events",
 }
+
+# The methodology is the same text as in the Excel report, where a formula can only be plain text. On the page KaTeX draws
+# it. For each formula: the plain text (with the punctuation that a line of its own does not need), TeX, own line or not.
+# On a phone a formula wraps after an operator, but not inside braces.
+FORMULAS = [
+    ("days active in the month / 365.", r"\frac{\text{days active in the month}}{365}", True),
+    ("sum of exposure × μ, with μ = −ln(1 − q).",
+     r"\sum \text{exposure} \times \mu \quad\allowbreak\text{with}\quad {\mu = -\ln(1 - q)}", True),
+    ("sum of exposure × ν, with ν = −ln(1 − w).",
+     r"\sum \text{exposure} \times \nu \quad\allowbreak\text{with}\quad {\nu = -\ln(1 - w)}", True),
+    ("χ²(2.5%; 2A) / 2E to χ²(97.5%; 2A + 2) / 2E.",
+     r"\frac{\chi^2_{2.5\%;\,2A}}{2E} \ \text{ to }\ \frac{\chi^2_{97.5\%;\,2A + 2}}{2E}", True),
+    ("n0 = (z / k)²", r"n_0 = (z / k)^2", False),
+    ("Z = min(1, √(A / n0)).", r"Z = \min\left(1, \sqrt{\frac{A}{n_0}}\right)", True),
+    ("Credible A/E = Z × A/E + (1 − Z) × 100%.",
+     r"\text{Credible A/E} = Z \times \text{A/E} + {(1 - Z) \times 100\%}", True),
+    ("V(t + s) = (1 − s) × (V(t) + P) + s × V(t + 1),",
+     r"V(t + s) = {(1 - s) \times \bigl(V(t) + P\bigr)} + {s \times V(t + 1)}", True),
+]
+
+
+def with_formulas(text):
+    """The text in parts: strings, and formulas as {"text", "tex", "own_line"}."""
+    formulas = {words: {"text": words, "tex": tex, "own_line": own_line} for words, tex, own_line in FORMULAS}
+    parts = re.split("(" + "|".join(map(re.escape, formulas)) + ")", text)
+    return [formulas.get(part, part) for part in parts if part]
 
 
 def plain(value):
@@ -143,6 +170,6 @@ def write_site(cfg, raw_policies, raw_events, web=WEB):
                         "from_month": d["from_month"]} for d in cfg["deviations"]],
         "data_errors": [{"error": name.replace("_", " "), "rows": rows, "found_by": FOUND_BY[name]}
                         for name, rows in cfg["data_errors"].items()],
-        "methodology": METHODOLOGY,
+        "methodology": [[topic, with_formulas(text)] for topic, text in METHODOLOGY],
         "downloads": {p.name: p.stat().st_size for p in sorted(downloads.iterdir())},
     })

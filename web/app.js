@@ -412,8 +412,10 @@ function renderFixed(preview) {
   $("data-errors").replaceChildren(...site.data_errors.map((d) =>
     el("li", {}, `${capital(d.error)}: ${counted(d.rows, "row", "rows")} in the full year, found by check ${d.found_by}`)));
   $("assumptions").replaceChildren(...Object.entries(site.assumptions).flatMap(([name, text]) => [el("dt", {}, name), el("dd", {}, text)]));
-  $("methods").replaceChildren(...site.methodology.map(([topic, text]) => el("details", { open: topic === "Limitations" ? "" : null },
-    el("summary", {}, topic), el("p", {}, text))));
+  $("methods").replaceChildren(...site.methodology.map(([topic, parts]) => el("details", { open: topic === "Limitations" ? "" : null },
+    el("summary", {}, topic), el("p", {}, ...parts.map((part) => typeof part === "string" ? part :
+      el("span", { class: part.own_line ? "formula" : null, "data-tex": part.tex }, part.text))))));
+  typeset();
 
   $("author").textContent = site.author ? `${site.author}. ` : "";
   $("updated").textContent = `Updated ${runTime(log.last_run.run_at)}`;
@@ -421,6 +423,27 @@ function renderFixed(preview) {
     $("repository").href = site.repository;
     $("repository").hidden = false;
   }
+}
+
+// ---------- formulas ----------
+
+const KATEX = "https://cdn.jsdelivr.net/npm/katex@0.19.4/dist/katex.min";
+const added = (tag, attributes) => new Promise((resolve, reject) => {
+  const node = el(tag, { ...attributes, crossorigin: "anonymous" });
+  node.onload = resolve;
+  node.onerror = reject;
+  document.head.append(node);
+});
+// The page does not wait for KaTeX. If its script or its styles do not arrive, the formulas stay as plain text.
+const katexReady = Promise.all([
+  added("link", { rel: "stylesheet", href: `${KATEX}.css`, integrity: "sha384-nlzWi9YwcXO4IOKWHnKc+U6Uh754Ql8KWUBUwJPgFpqCR0ChfpE448iLCZAkLg3z" }),
+  added("script", { src: `${KATEX}.js`, integrity: "sha384-thazbaCpP+I6tVPDyFZFqjnu9Pqd1h2QBusTc8yYsmRgA5X1x4igiZRq5vt5BxU5" }),
+]);
+
+/** Draw every formula on the page. One on its own line has full-size fractions and still wraps on a phone. */
+function typeset() {
+  katexReady.then(() => document.querySelectorAll("[data-tex]").forEach((node) =>
+    katex.render((node.classList.contains("formula") ? "\\displaystyle " : "") + node.dataset.tex, node, { throwOnError: false })), () => {});
 }
 
 // ---------- loading and controls ----------
