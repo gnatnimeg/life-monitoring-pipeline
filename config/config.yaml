@@ -81,4 +81,4 @@ data_errors:
 
 web:                        # shown in the footer of the dashboard
   author: "Langlang"
-  repository: ""            # GitHub address; the link is hidden while this is empty
+  repository: "https://github.com/gnatnimeg/life-monitoring-pipeline"   # empty hides the link
