@@ -1,14 +1,17 @@
+/* Instrument Sans, SIL Open Font License: font/OFL.txt */
+@font-face { font-family: "Instrument Sans"; font-weight: 400 700; font-display: swap; src: url("font/instrument-sans.woff2") format("woff2"); }
 :root {
   color-scheme: light;
   /* Colours by hue and step. Only the roles below use them. */
-  --neutral-0: #ffffff;   --neutral-50: #f3f6fa;  --neutral-200: #d9dee5; --neutral-300: #aab3bf;
-  --neutral-400: #7f8b99; --neutral-600: #515a67; --neutral-700: #3c4450; --neutral-900: #151a20;
-  --blue-100: #d3e5fa;    --blue-500: #257de0;    --blue-600: #1757ac;    --blue-700: #0f4a96;
-  --blue-800: #0e3d7e;    --blue-900: #0b2f61;
-  --red-100: #f9d5d5;     --red-500: #dc3c3d;     --red-800: #8f1a1b;
-  --green-100: #d3f0d8;   --green-500: #0a8f1e;   --green-800: #006c10;
-  --amber-100: #fdebc4;   --amber-800: #6b4700;
-  --orange-500: #f47230;
+  --neutral-0: #ffffff;   --neutral-50: #f2f8fe;  --neutral-100: #e3e9f3; --neutral-200: #d5e0f0;
+  --neutral-300: #a9b7d4; --neutral-400: #7482a6; --neutral-600: #4a5884; --neutral-700: #36447a;
+  --navy-100: #dce7fb;    --navy-300: #8fa3d8;    --navy-400: #6275af;    --navy-500: #354991;
+  --navy-600: #2b3f82;    --navy-700: #1b2c66;    --navy-800: #14214f;    --navy-900: #0e183b;
+  --blue-100: #cfe9ff;    --blue-200: #a5daff;    --blue-500: #2f7ff0;    --blue-600: #1f5fcb;
+  --cream-50: #fff0e2;    --coral-300: #ff9e78;   --orange-500: #e05a2b;
+  --red-100: #ffd6d6;     --red-200: #ffc4c4;     --red-500: #d4264b;     --red-800: #9b1131;
+  --green-100: #c9f0df;   --green-500: #0b8a66;   --green-800: #005f45;
+  --amber-100: #ffe3ae;   --amber-800: #6b4700;
 
   /* Roles: the rest of this file and app.js use only these */
   --color-bg-page: var(--neutral-0);
@@ -16,13 +19,13 @@
   --color-bg-hover: var(--neutral-50);
   --color-bg-pressed: var(--neutral-200);
   --color-bg-label: var(--neutral-700);
-  --color-text-primary: var(--neutral-900);
+  --color-text-primary: var(--navy-700);
   --color-text-secondary: var(--neutral-600);
   --color-text-on-tint: var(--neutral-700);
   --color-text-disabled: var(--neutral-400);
   --color-text-on-label: var(--neutral-0);
   --color-text-on-accent: var(--neutral-0);
-  --color-text-on-accent-secondary: var(--blue-100);
+  --color-text-on-accent-secondary: var(--navy-100);
   --color-icon-secondary: var(--neutral-400);
   --color-icon-disabled: var(--neutral-300);
   --color-scroll-shade: var(--neutral-300);
@@ -33,9 +36,9 @@
   --color-border-control: var(--neutral-400);
   --color-border-hover: var(--blue-500);
   --color-border-focus: var(--blue-500);
-  --color-accent-solid: var(--blue-700);
-  --color-accent-solid-hover: var(--blue-800);
-  --color-accent-solid-pressed: var(--blue-900);
+  --color-accent-solid: var(--navy-700);
+  --color-accent-solid-hover: var(--navy-800);
+  --color-accent-solid-pressed: var(--navy-900);
   --color-accent-text: var(--blue-600);
   --color-danger-subtle: var(--red-100);
   --color-danger-text: var(--red-800);
@@ -43,7 +46,7 @@
   --color-success-text: var(--green-800);
   --color-warning-subtle: var(--amber-100);
   --color-warning-text: var(--amber-800);
-  --color-inactive-subtle: var(--neutral-200);
+  --color-inactive-subtle: var(--neutral-100);
   --color-inactive-text: var(--neutral-700);
   --color-chart-line: var(--blue-500);
   --color-chart-interval: var(--blue-100);
@@ -53,40 +56,51 @@
   --color-chart-inactive: var(--neutral-400);
   --color-chart-increase: var(--blue-500);
   --color-chart-decrease: var(--orange-500);
-  --color-chart-total: var(--neutral-600);
+  --color-chart-total: var(--navy-700);
   --color-chart-grid: var(--neutral-200);
   --color-chart-axis: var(--neutral-300);
 
+  /* The poster: night at the top, the sunrise at the bottom. The gradient under the picture is what shows until it has loaded. */
+  --color-bg-night: var(--navy-700);
+  --color-text-on-night: var(--cream-50);
+  --color-text-on-night-secondary: var(--navy-100);
+  --grain: url("img/grain.webp");
+  --poster: url("img/poster.webp");
+  --poster-place: bottom / 100% 106%;
+  --poster-base: linear-gradient(var(--navy-700) 36%, var(--blue-500) 44%, var(--blue-200) 54%, var(--cream-50) 82%, var(--coral-300));
+
   /* Type scale. The rest of this file uses only these sizes; app.js takes the chart text from the caption. */
-  --text-display: clamp(1.6rem, 1.2rem + 1.8vw, 2.25rem);
-  --text-figure: 1.875rem;
-  --text-title: 1.5rem;
+  --text-display: clamp(2.5rem, min(1.4rem + 4.6vw, 10.5svh), 5.25rem);      /* smaller in a low window, to stay on the night part */
+  --text-figure: clamp(2.1rem, 1.3rem + 2vw, 3.25rem);
+  --text-title: clamp(1.625rem, 1.35rem + .9vw, 2.125rem);
   --text-ratio: 1.25rem;
   --text-heading: 1.0625rem;
   --text-body: 1rem;
   --text-small: .875rem;
   --text-caption: .8125rem;
   --text-micro: .75rem;            /* phones only */
-  /* Weights: 400 for text, 600 for labels, 700 for headings and key figures */
+  /* Weights: 400 for text, 600 for labels, headings and key figures, 700 for the ratios in the table */
 
+  --radius: 10px;                 /* controls */
+  --radius-small: 6px;            /* labels */
   --bar: 3.25rem;
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.75 3.5 10.25 8l-4.5 4.5'/%3E%3C/svg%3E");
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: calc(var(--bar) + 1rem); -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-body { margin: 0; color: var(--color-text-primary); background: var(--color-bg-page); font: var(--text-body)/1.55 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+body { margin: 0; color: var(--color-text-primary); background: var(--color-bg-page); font: var(--text-body)/1.55 "Instrument Sans", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
 .wrap { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
-h1, h2, h3 { font-weight: 700; line-height: 1.25; text-wrap: balance; margin: 0; }
-h1 { font-size: var(--text-display); line-height: 1.1; }
+h1, h2, h3 { font-weight: 600; line-height: 1.25; text-wrap: balance; margin: 0; }
+h1 { font-size: var(--text-display); line-height: 1; letter-spacing: -.03em; word-spacing: .03em; }
 h2 { font-size: var(--text-title); }
-h1, h2, .cards .big { letter-spacing: -.01em; }
+h2, .cards .big { letter-spacing: -.025em; }
 h3 { font-size: var(--text-heading); margin: 2rem 0 .6rem; }
 b { font-weight: 600; }
 code { font: inherit; font-weight: 600; }
 p { margin: 0 0 .75rem; }
 p, li, dd { text-wrap: pretty; }
-/* In this font 57ch gives lines of up to about 75 characters */
-p, .commentary, .dictionary dd { max-width: 57ch; }
+/* In this font 64ch gives lines of up to about 75 characters */
+p, .commentary, .dictionary dd { max-width: 64ch; }
 a { color: var(--color-accent-text); text-underline-offset: .15em; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 button, select, input { font: inherit; color: inherit; }
@@ -111,38 +125,47 @@ button, .segmented label, .download, summary { -webkit-tap-highlight-color: tran
 .month-picker button, .download { transition: scale 150ms ease-out; }
 .month-picker button:not([aria-disabled="true"]):active, .download:active { scale: .96; }
 
-.masthead { background: var(--color-accent-solid); color: var(--color-text-on-accent); padding: 2.25rem 0 2rem; }
-.masthead p { margin: .6rem 0 0; color: var(--color-text-on-accent-secondary); }
-.toolbar { position: sticky; top: 0; z-index: 10; background: var(--color-bg-page); border-bottom: 1px solid var(--color-separator); }
+/* The toolbar is the top edge of the poster, so its controls take the colours of the night */
+.toolbar { color-scheme: dark; position: sticky; top: 0; z-index: 10; color: var(--color-text-on-night); background: var(--grain), var(--color-bg-night);
+  --color-bg-page: var(--color-bg-night); --color-bg-hover: var(--navy-600); --color-bg-pressed: var(--navy-500);
+  --color-text-secondary: var(--color-text-on-night-secondary); --color-danger-text: var(--red-200); --color-icon-disabled: var(--navy-400);
+  --color-border-control: var(--navy-300); --color-border-focus: var(--blue-200); --color-bg-label: var(--cream-50); --color-text-on-label: var(--navy-700); }
+.poster { display: grid; min-height: max(calc(100svh - var(--bar)), 38rem); color: var(--color-text-on-night); background: var(--grain), var(--poster) var(--poster-place) no-repeat, var(--poster-base); }
+/* The title keeps to the night part and the key figures to the light part, whatever the size of the window */
+.poster .wrap { width: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 6rem; padding-block: 1.75rem 2.5rem; }
+.title { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.5rem 3rem; }
+.title p { margin: .5rem 0 0; color: var(--color-text-on-night-secondary); font-size: var(--text-small); }
+.title .month-name { display: block; }
 .toolbar div.wrap { min-height: var(--bar); display: flex; flex-wrap: wrap; align-items: center; gap: 0 .75rem; }
 .toolbar label { color: var(--color-text-secondary); }
 .month-picker { display: flex; align-items: center; gap: .25rem; margin-left: -.5rem; }
-.month-picker button { width: 2.5rem; height: 2.5rem; display: grid; place-items: center; padding: 0; border: 0; background: none; border-radius: 6px; cursor: pointer; }
+.month-picker button { width: 2.5rem; height: 2.5rem; display: grid; place-items: center; padding: 0; border: 0; background: none; border-radius: var(--radius); cursor: pointer; }
 .month-picker :focus-visible { outline-offset: 0; }      /* the ring stays clear of the label and the other controls */
 .month-picker button:active:not([aria-disabled="true"]) { background: var(--color-bg-pressed); }
 .month-picker button[aria-disabled="true"] { color: var(--color-icon-disabled); cursor: default; }
-select { height: 2.5rem; padding: 0 .6rem; border: 1px solid var(--color-border-control); border-radius: 6px; background: var(--color-bg-page); }
+select { height: 2.5rem; padding: 0 .6rem; border: 1px solid var(--color-border-control); border-radius: var(--radius); background: var(--color-bg-page); }
 .month-picker select { font-weight: 600; }
-.synthetic { margin-left: auto; padding: .1rem .6rem; border: 1px solid transparent; border-radius: 4px; background: var(--color-bg-label); color: var(--color-text-on-label); font-weight: 600; font-size: var(--text-small); white-space: nowrap; }
+.synthetic { margin-left: auto; padding: .1rem .6rem; border: 1px solid transparent; border-radius: var(--radius-small); background: var(--color-bg-label); color: var(--color-text-on-label); font-weight: 600; font-size: var(--text-small); white-space: nowrap; }
 .problem { margin-top: 1.5rem; color: var(--color-danger-text); font-weight: 600; }
 /* A failed month is reported in the toolbar, which is always in view; what gets the focus must stay clear of it */
 #problem { margin-block: 0; }
 #problem:not(:empty) { padding-block: .25rem .75rem; }
 html:has(#problem:not(:empty)) { scroll-padding-top: calc(var(--bar) + 8rem); }
 /* Nothing could be loaded: only the title and the message are left */
-.empty :is(.skip, .toolbar label, .month-picker, main, footer) { display: none; }
+.empty :is(.skip, .toolbar label, .month-picker, .cards, main, footer) { display: none; }
 
 main section { padding: 2.75rem 0 0; }
 .lead { margin-top: .4rem; }
 .note { color: var(--color-text-secondary); font-size: var(--text-small); margin: .6rem 0 0; }
 /* Dimmed only if a month takes longer than 200 ms to load, so a fast change does not flicker */
-main { transition: opacity 150ms ease-out; padding-bottom: 3.5rem; }
-main.loading { opacity: .5; transition-delay: 200ms; }
+main, .cards { transition: opacity 150ms ease-out; }
+main { padding-bottom: 3.5rem; }
+main.loading, .poster:has(+ main.loading) .cards { opacity: .5; transition-delay: 200ms; }
 
 /* How it works: one row of steps; the open panel fills the row below it */
 .flow { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: row dense; column-gap: 1.5rem; }
 .flow li { display: contents; }
-.flow button { position: relative; width: 100%; height: 100%; min-height: 5rem; text-align: left; padding: .6rem .75rem; background: var(--color-bg-surface); border: 1px solid var(--color-border-subtle); border-radius: 6px; cursor: pointer; display: flex; flex-direction: column; gap: .2rem; }
+.flow button { position: relative; width: 100%; height: 100%; min-height: 5rem; text-align: left; padding: .6rem .75rem; background: var(--color-bg-surface); border: 1px solid var(--color-border-subtle); border-radius: var(--radius); cursor: pointer; display: flex; flex-direction: column; gap: .2rem; }
 .flow button[aria-expanded="false"]:active { background: var(--color-bg-pressed); }
 .flow button[aria-expanded="true"] { background: var(--color-accent-solid); border-color: var(--color-accent-solid); color: var(--color-text-on-accent); }
 .flow button span { font-size: var(--text-small); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
@@ -154,16 +177,18 @@ main.loading { opacity: .5; transition-delay: 200ms; }
 .run-log dt, .cards dt { color: var(--color-text-secondary); font-size: var(--text-small); }
 .run-log dd { margin: 0; font-weight: 600; }
 
-.cards { margin: 1rem 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--color-separator); }
+.cards { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); color: var(--color-text-primary); --color-text-secondary: var(--color-text-primary); --color-separator: color-mix(in srgb, var(--navy-700) 28%, transparent); }
+.cards dt { font-weight: 600; }
 .cards > div { padding: 1rem 1.25rem; border-left: 1px solid var(--color-separator); }
 .cards > div:first-child { border-left: 0; padding-left: 0; }
 .cards dd { margin: 0; font-variant-numeric: tabular-nums; }
-.cards .big { font-size: var(--text-figure); font-weight: 700; line-height: 1.25; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.cards .big { font-size: var(--text-figure); font-weight: 600; font-variant-numeric: normal; line-height: 1.15; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 .cards .small { font-size: var(--text-small); color: var(--color-text-secondary); }
 main ul:not(.flags, .legend) { margin: 0; padding-left: 1.1rem; }
+main ul.commentary { margin-top: .9rem; }
 .commentary li { margin-bottom: .5rem; }
 
-.flag { display: inline-block; padding: 0 .45rem; border: 1px solid transparent; border-radius: 4px; font-size: var(--text-caption); font-weight: 600; line-height: 1.5; }
+.flag { display: inline-block; padding: 0 .45rem; border: 1px solid transparent; border-radius: var(--radius-small); font-size: var(--text-caption); font-weight: 600; line-height: 1.5; }
 /* Centres the capitals in the badge; a browser without text-box keeps the line height above, at the same size */
 @supports (text-box: trim-both cap alphabetic) {
   .flag { text-box: trim-both cap alphabetic; padding-block: .325rem; }
@@ -189,8 +214,8 @@ main ul:not(.flags, .legend) { margin: 0; padding-left: 1.1rem; }
 .segmented label { position: relative; cursor: pointer; }
 .segmented input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .segmented span { display: block; padding: .45rem .9rem; border: 1px solid var(--color-border-control); margin-left: -1px; background: var(--color-bg-page); }
-.segmented label:first-of-type span { border-radius: 6px 0 0 6px; margin-left: 0; }
-.segmented label:last-of-type span { border-radius: 0 6px 6px 0; }
+.segmented label:first-of-type span { border-radius: var(--radius) 0 0 var(--radius); margin-left: 0; }
+.segmented label:last-of-type span { border-radius: 0 var(--radius) var(--radius) 0; }
 .segmented input:checked + span { background: var(--color-accent-solid); border-color: var(--color-accent-solid); color: var(--color-text-on-accent); position: relative; z-index: 1; }
 .segmented input:focus-visible + span { outline: 3px solid var(--color-border-focus); outline-offset: 2px; position: relative; z-index: 2; }
 .field { color: var(--color-text-secondary); }
@@ -241,7 +266,7 @@ main ul:not(.flags, .legend) { margin: 0; padding-left: 1.1rem; }
 .checks .ids { font-size: var(--text-small); color: var(--color-text-secondary); }
 
 .downloads { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0 0; }
-.download { display: inline-flex; flex-direction: column; padding: .55rem 1.05rem; border: 1px solid var(--color-border-control); border-radius: 6px; background: var(--color-bg-page); color: var(--color-text-primary); text-decoration: none; font-weight: 600; }
+.download { display: inline-flex; flex-direction: column; padding: .55rem 1.05rem; border: 1px solid var(--color-border-control); border-radius: var(--radius); background: var(--color-bg-page); color: var(--color-text-primary); text-decoration: none; font-weight: 600; }
 .download small { font-size: var(--text-caption); font-weight: 400; color: var(--color-text-secondary); }
 .download:active { background: var(--color-bg-pressed); }
 .download.main { border-color: transparent; background: var(--color-accent-solid); color: var(--color-text-on-accent); }
@@ -260,8 +285,13 @@ footer p { margin: 0 0 .35rem; }
 #updated:not(:empty) { margin-right: 1rem; }
 
 /* Breakpoints are in em, so that a larger browser font size also gets the narrower layout */
-/* Four card labels no longer fit on one line each, and the key figures would not line up */
-@media (max-width: 55em) {
+/* Four card labels no longer fit on one line each, and the key figures would not line up. The introduction moves below the title,
+   and the tall poster has more night at the top and more light at the bottom for them. */
+@media (max-width: 57em) {
+  :root { --poster: url("img/poster-tall.webp"); --poster-place: top / 100% 110%; }
+  .poster .wrap { gap: 9rem; }
+  .title { grid-template-columns: minmax(0, 1fr); }
+  .title p { max-width: 44ch; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards > div:nth-child(odd) { border-left: 0; padding-left: 0; }
   .cards > div:nth-child(n+3) { border-top: 1px solid var(--color-separator); }
@@ -280,9 +310,8 @@ footer p { margin: 0 0 .35rem; }
 }
 /* An interval such as 132.3% to 188.1% no longer fits on one line of a cell: the phone layout */
 @media (max-width: 41.25em) {
-  :root { --text-title: var(--text-ratio); }
+  :root { --text-title: 1.625rem; }
   .wrap { padding: 0 1rem; }
-  .masthead { padding: 1.5rem 0 1.4rem; }
   .toolbar label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .toolbar div.wrap { gap: .25rem; }
   .month-picker { margin-left: -1rem; gap: 0; }
@@ -313,10 +342,11 @@ footer p { margin: 0 0 .35rem; }
   .dictionary { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .dictionary dd { margin-bottom: .6rem; }
 }
-/* Two cards no longer fit side by side */
+/* Two cards no longer fit side by side: four in a column start higher on the poster */
 @media (max-width: 35em) {
+  :root { --poster-place: bottom / 100% 106%; }
   .cards { grid-template-columns: minmax(0, 1fr); }
-  .cards > div, .cards > div:nth-child(n) { padding: .85rem 0; border-left: 0; }
+  .cards > div, .cards > div:nth-child(n) { padding: .7rem 0; border-left: 0; }
   .cards > div + div { border-top: 1px solid var(--color-separator); }
   .flow button { display: flex; flex-direction: row; justify-content: space-between; }
   .flow button span { text-align: right; }
@@ -344,9 +374,17 @@ footer p { margin: 0 0 .35rem; }
 @media (forced-colors: active) {
   /* The text inside a chart cannot take the colours of the system, so the charts keep their own background */
   .chart, .legend { forced-color-adjust: none; background: var(--color-bg-page); }
+  .toolbar, .poster { background: none; background-color: Canvas; }
   .legend { padding: .25rem .5rem; }
   .month-picker button::before, .flow button::after, summary::before { forced-color-adjust: none; background: CanvasText !important; }
   .month-picker button[aria-disabled="true"]::before { background: GrayText !important; }
   .segmented input:checked + span, .flow button[aria-expanded="true"], .flow button[aria-expanded="true"] span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
-@media print { .toolbar { position: static; } }
+/* Browsers leave out backgrounds when printing, so the title takes the colour of the text */
+@media print {
+  .toolbar { position: static; --color-text-secondary: var(--neutral-600); }
+  .toolbar, .poster, .title p { color: var(--color-text-primary); }
+  .segmented input:checked + span, .flow button[aria-expanded="true"] { print-color-adjust: exact; }
+  .poster { min-height: 0; background: none; }
+  .poster .wrap { gap: 1.5rem; }
+}

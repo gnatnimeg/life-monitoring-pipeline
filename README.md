@@ -5,7 +5,11 @@ assumptions, reconciles the reserve, and writes an Excel report and a web dashbo
 
 **All data in this repository is synthetic.** No real policyholder or company data is used.
 
-![Dashboard: mortality A/E by product and channel, year to date December 2026](docs/dashboard.png)
+![Dashboard: opening screen with the four key figures for December 2026](docs/dashboard.jpg)
+
+*Dashboard, opening screen. Each month of 2026 has its own report.*
+
+![Dashboard: mortality A/E by product and channel, year to date December 2026](docs/dashboard-ae.png)
 
 *Dashboard, mortality A/E by product and channel. Term Life is red because its mortality was doubled on purpose.*
 
@@ -70,6 +74,8 @@ flowchart LR
 | Web files | [`export_web.py`](src/export_web.py) | JSON for the static page in `web/`, which only formats the figures |
 
 All settings, built-in deviations and inserted errors are in [`config/config.yaml`](config/config.yaml).
+
+The font of the dashboard is Instrument Sans, under the [SIL Open Font License](web/font/OFL.txt).
 
 ## Methodology
 

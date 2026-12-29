@@ -551,5 +551,11 @@ async function start() {
 if (window.Chart) {
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
   Chart.defaults.font.size = CAPTION;
+  // A canvas keeps the font it was drawn with, so the charts are drawn again when the page's own font has arrived
+  document.fonts.load(labelFont()).then(() => {
+    if (!data) return;
+    renderTrend();
+    renderReserves();
+  }, () => {});
 }
 start();

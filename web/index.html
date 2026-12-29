@@ -5,19 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monthly life insurance monitoring (synthetic data)</title>
 <meta name="description" content="Actual vs expected deaths and lapses, data checks and reserve movement for a synthetic life insurance portfolio, produced every month by one Python command.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230F4A96'/%3E%3Cpath d='M3 11l3-4 3 2 4-5' fill='none' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1b2c66">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231B2C66'/%3E%3Cpath d='M3 11l3-4 3 2 4-5' fill='none' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preload" href="font/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#summary">Skip to the results</a>
-
-<header class="masthead">
-  <div class="wrap">
-    <h1>Monthly life insurance monitoring</h1>
-    <p>One Python command checks the policy data, compares deaths and lapses with the assumptions,
-      reconciles the reserve, and writes the Excel report and this page.</p>
-  </div>
-</header>
+<a class="skip" href="#cards">Skip to the results</a>
 
 <section class="toolbar" aria-label="Reporting month">
   <div class="wrap">
@@ -34,7 +28,25 @@
 <p id="status" class="visually-hidden" role="status"></p>
 <noscript><p class="problem wrap">This page needs JavaScript to show the figures.</p></noscript>
 
+<header class="poster">
+  <div class="wrap">
+    <div class="title">
+      <h1>Life insurance monitoring <span class="month-name"></span></h1>
+      <p>One Python command checks the policy data, compares deaths and lapses with the assumptions,
+        reconciles the reserve, and writes the Excel report and this page.</p>
+    </div>
+    <dl class="cards" id="cards"></dl>
+  </div>
+</header>
+
 <main class="wrap">
+
+<section aria-labelledby="commentary-title">
+  <h2 id="commentary-title">Commentary</h2>
+  <ul class="commentary" id="commentary"></ul>
+  <p class="note">Written by fixed rules, not by AI. A segment is reported only if it is significant year to date and in at
+    least two months in a row.</p>
+</section>
 
 <section aria-labelledby="how-title">
   <h2 id="how-title">How it works</h2>
@@ -81,15 +93,6 @@
   </ol>
   <h3>Last run</h3>
   <dl class="run-log" id="run-log"></dl>
-</section>
-
-<section id="summary" aria-labelledby="summary-title">
-  <h2 id="summary-title">Summary, <span class="month-name"></span></h2>
-  <dl class="cards" id="cards"></dl>
-  <h3>Commentary</h3>
-  <ul class="commentary" id="commentary"></ul>
-  <p class="note">Written by fixed rules, not by AI. A segment is reported only if it is significant year to date and in at
-    least two months in a row.</p>
 </section>
 
 <section aria-labelledby="ae-title">
