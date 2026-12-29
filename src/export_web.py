@@ -2,7 +2,7 @@
 
     web/data/YYYY-MM.json     all figures of one reporting month
     web/data/index.json       months, assumptions, deviations, methodology
-    web/data/preview.json     first 20 rows of the example data and the data dictionary
+    web/data/preview.json     20 rows of the example data and the data dictionary
     web/data/run_log.json     when the pipeline last ran, and for how long (from run_monthly.py)
     web/downloads/            data_example.csv and the Excel reports
 
@@ -20,7 +20,9 @@ from generate_data import ROOT
 from report_excel import FOUND_BY, METHODOLOGY
 
 WEB = ROOT / "web"
-PREVIEW_ROWS = 20
+# Rows on the page: the first of each kind. The first 20 rows of the file are all in force,
+# which would leave every event column empty.
+PREVIEW = {"death": 2, "lapse": 2, "maturity": 2, "in force": 14}
 CELL_COLUMNS = ["exposure", "actual", "expected", "ae", "ci_low", "ci_high", "flag", "z", "ae_amount"]
 DICTIONARY = {
     "policy_id": "Unique policy number",
@@ -147,12 +149,13 @@ def write_site(cfg, raw_policies, raw_events, web=WEB):
     example = example_data(raw_policies, raw_events)
     example.to_csv(downloads / "data_example.csv", index=False, date_format="%Y-%m-%d", lineterminator="\n")
 
-    first = example.head(PREVIEW_ROWS)
+    kind = example["event_type"].fillna("in force")
+    shown = pd.concat([example[kind == name].head(rows) for name, rows in PREVIEW.items()])
     for name in ("issue_date", "dob", "event_date"):
-        first = first.assign(**{name: pd.to_datetime(first[name]).dt.strftime("%Y-%m-%d")})
+        shown = shown.assign(**{name: pd.to_datetime(shown[name]).dt.strftime("%Y-%m-%d")})
     write_json(web / "data/preview.json", {
         "columns": [{"name": k, "meaning": v} for k, v in DICTIONARY.items()],
-        "rows": [[None if pd.isna(v) else plain(v) for v in row] for row in first.itertuples(index=False)],
+        "rows": [[None if pd.isna(v) else plain(v) for v in row] for row in shown.itertuples(index=False)],
         "policies": int(raw_policies["policy_id"].nunique()),
         "rows_total": len(example),
     })

@@ -397,7 +397,7 @@ function renderDownloads() {
 function renderFixed(preview) {
   const repeats = preview.rows_total - preview.policies;
   $("data-size").textContent = `${counted(preview.policies, "policy", "policies")}, one row per policy with its event. ` +
-    "The event columns are empty while a policy is in force. The file is the raw input, so it still contains the inserted errors, " +
+    "The file is the raw input, so it still contains the inserted errors, " +
     `including ${counted(repeats, "duplicate row", "duplicate rows")}.`;
   const numeric = preview.columns.map((_, j) => preview.rows.some((row) => typeof row[j] === "number"));
   const kind = (j) => (numeric[j] ? null : "text");

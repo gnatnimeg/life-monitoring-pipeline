@@ -9,7 +9,7 @@ import pytest
 from ae import ae_table
 from checks import load_raw, run_checks
 from commentary import write_commentary
-from export_web import CELL_COLUMNS, FORMULAS, PREVIEW_ROWS, page_wording, write_month, write_site
+from export_web import CELL_COLUMNS, FORMULAS, PREVIEW, page_wording, write_month, write_site
 from generate_data import Assumptions, generate
 from report_excel import METHODOLOGY, write_report
 from reserves import MOVEMENT, reserve_movement
@@ -78,7 +78,13 @@ def test_example_data_is_the_raw_input_with_its_events(site):
     assert example["policy_id"].tolist() == policies["policy_id"].tolist()
     assert set(example.loc[example["event_type"].notna(), "policy_id"]) == set(events["policy_id"])
     preview = read(web, "preview")
-    assert len(preview["rows"]) == PREVIEW_ROWS and [c["name"] for c in preview["columns"]] == list(example.columns)
+    assert [c["name"] for c in preview["columns"]] == list(example.columns)
+    # The table on the page has policies that ended as well, so its event columns are not all empty
+    shown = pd.DataFrame(preview["rows"], columns=example.columns)
+    assert shown["event_type"].fillna("in force").value_counts(sort=False).to_dict() == PREVIEW
+    in_file = example[example["policy_id"].isin(shown["policy_id"])].set_index("policy_id")
+    for column in ("event_date", "claim_amount", "sum_assured"):
+        assert shown.set_index("policy_id")[column].dropna().to_dict() == in_file[column].dropna().to_dict()
 
 
 def test_every_download_and_month_in_the_index_exists(site):
