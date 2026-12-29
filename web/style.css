@@ -70,7 +70,7 @@
   --poster-base: linear-gradient(var(--navy-700) 36%, var(--blue-500) 44%, var(--blue-200) 54%, var(--cream-50) 82%, var(--coral-300));
 
   /* Type scale. The rest of this file uses only these sizes; app.js takes the chart text from the caption. */
-  --text-display: clamp(2.5rem, min(1.4rem + 4.6vw, 10.5svh), 5.25rem);      /* smaller in a low window, to stay on the night part */
+  --text-display: clamp(2.25rem, min(1.4rem + 4.6vw, 10.5svh), 5.25rem);      /* smaller in a low window, to stay on the night part */
   --text-figure: clamp(2.1rem, 1.3rem + 2vw, 3.25rem);
   --text-title: clamp(1.625rem, 1.35rem + .9vw, 2.125rem);
   --text-ratio: 1.25rem;
@@ -83,9 +83,14 @@
 
   --radius: 10px;                 /* controls */
   --radius-small: 6px;            /* labels */
+  --glide: cubic-bezier(.2, 0, 0, 1);      /* for what travels; colours and fades take ease-out */
+  --travel: 400ms;                /* the time and the distance of a movement; both are zero for readers who prefer less motion */
+  --aside: 1rem;                  /* no more than the page margin: a panel that waits on the side must not widen the page */
   --bar: 3.25rem;
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.75 3.5 10.25 8l-4.5 4.5'/%3E%3C/svg%3E");
 }
+@media (prefers-reduced-motion: reduce) { :root { --travel: 0ms; --aside: 0rem; } }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 * { box-sizing: border-box; }
 html { scroll-padding-top: calc(var(--bar) + 1rem); -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 body { margin: 0; color: var(--color-text-primary); background: var(--color-bg-page); font: var(--text-body)/1.55 "Instrument Sans", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
@@ -113,17 +118,38 @@ button, select, input { font: inherit; color: inherit; }
 /* One chevron, coloured by currentColor, for the month buttons, the steps and the disclosures */
 .month-picker button::before,
 .flow li:not(:last-child) button::after,
-summary::before { content: ""; flex: none; width: 1rem; height: 1rem; background: currentColor; -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat; }
+summary::before { transition: translate 150ms ease-out, rotate var(--travel) var(--glide), color 200ms ease-out; content: ""; flex: none; width: 1rem; height: 1rem; background: currentColor; -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat; }
 #previous::before { scale: -1 1; }
 summary { display: flex; align-items: center; gap: .4rem; list-style: none; cursor: pointer; font-weight: 600; }
 summary::-webkit-details-marker { display: none; }
 details[open] > summary::before { rotate: 90deg; }
+/* A disclosure opens to its own height; an older browser shows it at once */
+@supports selector(::details-content) and (interpolate-size: allow-keywords) {
+  details { interpolate-size: allow-keywords; }
+  details::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size calc(var(--travel) * .5) ease-out, opacity 150ms ease-out, content-visibility 200ms allow-discrete; }
+  details[open]::details-content { block-size: auto; opacity: 1; transition-duration: var(--travel), 300ms, var(--travel); transition-timing-function: var(--glide), ease-out, linear; }
+}
+
+/* Versions of one block on top of each other: the ghosts are the other months. They are invisible but give the block its height,
+   so the page below it stays where it is when the month changes. */
+.steady { display: grid; grid-template-columns: minmax(0, 1fr); }
+.steady > * { grid-area: 1 / 1; }
+.ghost { visibility: hidden; }
+/* A window on a character or a word that rolls to its new value */
+.wheel { display: inline-block; position: relative; clip-path: inset(-.06em -3em -.12em); white-space: pre; }
+.wheel span { display: inline-block; }
+.wheel > span + span { position: absolute; left: 0; top: 0; }
+.title .month-name > span { display: inline-block; }
 
 /* These controls draw their own pressed state */
 button, .segmented label, .download, summary { -webkit-tap-highlight-color: transparent; }
-/* The wide step buttons do not scale; their pressed colour is enough */
-.month-picker button, .download { transition: scale 150ms ease-out; }
-.month-picker button:not([aria-disabled="true"]):active, .download:active { scale: .96; }
+.month-picker button, .download, .flow button { transition: scale 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out; }
+.month-picker button:not([aria-disabled="true"]):active, .download:active, .flow button:active { scale: .96; }
+.choice span { transition: scale 150ms ease-out, color 150ms ease-out, background-color 150ms ease-out; }
+.choice label:active span { scale: .96; }
+/* The arrow points the way for a moment */
+#next:not([aria-disabled="true"]):active::before { translate: 3px 0; }
+#previous:not([aria-disabled="true"]):active::before { translate: -3px 0; }
 
 /* The toolbar is the top edge of the poster, so its controls take the colours of the night */
 .toolbar { color-scheme: dark; position: sticky; top: 0; z-index: 10; color: var(--color-text-on-night); background: var(--grain), var(--color-bg-night);
@@ -162,22 +188,45 @@ main, .cards { transition: opacity 150ms ease-out; }
 main { padding-bottom: 3.5rem; }
 main.loading, .poster:has(+ main.loading) .cards { opacity: .5; transition-delay: 200ms; }
 
-/* How it works: one row of steps; the open panel fills the row below it */
-.flow { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: row dense; column-gap: 1.5rem; }
+/* The commentary and, on the right, the run that produced it. The left column is as tall as the month with the most findings. */
+.summary { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 0 3rem; }
+.summary .note { margin-top: .4rem; }
+.summary h3 { margin-top: .6rem; }
+
+/* How it works: one row of steps, and all panels in the row below it, so that a change of step does not move the page */
+.flow { --gap: 1.5rem; list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: auto 0fr; align-content: start; column-gap: var(--gap);
+  isolation: isolate; transition: grid-template-rows var(--travel) var(--glide); }
+.flow[data-open] { grid-template-rows: auto 1fr; }
 .flow li { display: contents; }
-.flow button { position: relative; width: 100%; height: 100%; min-height: 5rem; text-align: left; padding: .6rem .75rem; background: var(--color-bg-surface); border: 1px solid var(--color-border-subtle); border-radius: var(--radius); cursor: pointer; display: flex; flex-direction: column; gap: .2rem; }
+/* The marker of the open step travels along the row. It lies above the buttons and below their text. */
+.flow::before { content: ""; grid-area: 1 / 1; z-index: 1; pointer-events: none; border-radius: var(--radius); background: var(--color-accent-solid);
+  translate: calc(var(--step, 0) * (100% + var(--gap))); opacity: 0; scale: .96; transition: opacity 150ms ease-out, scale 150ms ease-out; }
+.flow[data-open]::before { opacity: 1; scale: 1; transition: translate var(--travel) var(--glide), opacity 150ms ease-out, scale 150ms ease-out; }
+.flow:has(button[aria-expanded="true"]:active)::before { scale: .96; }
+.flow :is(b, button span) { position: relative; z-index: 2; transition: color 150ms ease-out; }
+.flow button[aria-expanded="true"] :is(b, span) { transition-delay: 110ms; }      /* white only when the marker is there */
+.flow button { grid-area: 1 / var(--column, auto); position: relative; width: 100%; height: 100%; min-height: 5rem; text-align: left; padding: .6rem .75rem; background: var(--color-bg-surface); border: 1px solid var(--color-border-subtle); border-radius: var(--radius); cursor: pointer; display: flex; flex-direction: column; gap: .2rem; }
 .flow button[aria-expanded="false"]:active { background: var(--color-bg-pressed); }
-.flow button[aria-expanded="true"] { background: var(--color-accent-solid); border-color: var(--color-accent-solid); color: var(--color-text-on-accent); }
+.flow button[aria-expanded="true"] { color: var(--color-text-on-accent); }
+.flow button[aria-expanded="true"]:active { z-index: 2; }
 .flow button span { font-size: var(--text-small); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 .flow button[aria-expanded="true"] span { color: var(--color-text-on-accent-secondary); }
 .flow li:not(:last-child) button::after { position: absolute; left: calc(100% + 1px + .25rem); top: calc(50% - .5rem); color: var(--color-icon-secondary); }
-.flow .panel { grid-column: 1 / -1; margin-top: 1rem; }
+/* The way to the open step: its result uses that of every step before it */
+.flow li:has(~ li > button[aria-expanded="true"]) button::after { color: var(--color-chart-line); transition-delay: calc((var(--column) - 1) * 50ms); }
+/* A panel waits on the side of its step and comes in from there; the one before it leaves to the other side, in less time */
+.flow .panel { grid-area: 2 / 1 / 3 / -1; min-height: 0; overflow: clip; overflow-clip-margin: 4px; visibility: hidden; opacity: 0; translate: var(--aside);
+  transition: opacity 120ms ease-out, translate 120ms ease-out, visibility 0s 120ms; }
+.flow li:has(~ li > button[aria-expanded="true"]) .panel { translate: calc(var(--aside) * -1); }
+.flow button[aria-expanded="true"] + .panel { visibility: visible; opacity: 1; translate: none; transition: opacity 300ms ease-out 80ms, translate var(--travel) var(--glide) 80ms, visibility 0s 80ms; }
+.flow:not([data-open]) .panel { translate: none; }
+.panel > div { padding-top: 1rem; }
 /* Plain text until KaTeX has drawn it. A long formula wraps at its operators, and its lines need room for the fractions. */
 .formula { display: block; margin-block: .75rem; font-family: Cambria, Georgia, "Times New Roman", serif; font-size: var(--text-heading); font-variant-numeric: tabular-nums; }
 .formula .katex { line-height: 1.6; }
 [data-tex] .katex { font-size: 1.1em; }
 [data-tex]:not(.formula) { white-space: nowrap; }
-.run-log { margin: 0; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: .75rem 2.5rem; font-variant-numeric: tabular-nums; }
+.run-log { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .75rem 2.5rem; font-variant-numeric: tabular-nums; }
 .run-log dt, .cards dt { color: var(--color-text-secondary); font-size: var(--text-small); }
 .run-log dd { margin: 0; font-weight: 600; }
 
@@ -213,15 +262,18 @@ main ul.commentary { margin-top: .9rem; }
 .legend li { display: flex; align-items: center; gap: .4rem; }
 
 .controls { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin-top: 1rem; align-items: center; }
+.steady + .controls { margin-top: .4rem; }       /* the margins of a title in a grid do not collapse */
 .segmented { border: 0; padding: 0; margin: 0; display: flex; align-items: center; }
 .segmented legend { float: left; padding: 0 .6rem 0 0; color: var(--color-text-secondary); }
+/* Two options of the same width; the marker slides from one to the other */
+.choice { position: relative; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--color-border-control); border-radius: var(--radius); background: var(--color-bg-page); text-align: center; white-space: nowrap; }
+.choice::before { content: ""; position: absolute; inset: -1px 50% -1px -1px; border-radius: var(--radius); background: var(--color-accent-solid); transition: translate var(--travel) var(--glide); }
+.choice:has(label:last-child input:checked)::before { translate: 100%; }
 .segmented label { position: relative; cursor: pointer; }
 .segmented input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.segmented span { display: block; padding: .45rem .9rem; border: 1px solid var(--color-border-control); margin-left: -1px; background: var(--color-bg-page); }
-.segmented label:first-of-type span { border-radius: var(--radius) 0 0 var(--radius); margin-left: 0; }
-.segmented label:last-of-type span { border-radius: 0 var(--radius) var(--radius) 0; }
-.segmented input:checked + span { background: var(--color-accent-solid); border-color: var(--color-accent-solid); color: var(--color-text-on-accent); position: relative; z-index: 1; }
-.segmented input:focus-visible + span { outline: 3px solid var(--color-border-focus); outline-offset: 2px; position: relative; z-index: 2; }
+.segmented span { display: block; padding: .45rem .9rem; border-radius: calc(var(--radius) - 1px); }
+.segmented input:checked + span { color: var(--color-text-on-accent); }
+.segmented input:focus-visible + span { outline: 3px solid var(--color-border-focus); outline-offset: 3px; }
 .field { color: var(--color-text-secondary); }
 .field select { margin-left: .4rem; color: var(--color-text-primary); }
 .field select:disabled { color: var(--color-text-disabled); background: var(--color-bg-surface); border-color: var(--color-border-subtle); }
@@ -235,12 +287,15 @@ main ul.commentary { margin-top: .9rem; }
 .matrix td.red { background: var(--color-danger-subtle); }
 .matrix td.green { background: var(--color-success-subtle); }
 .matrix td.grey { background: var(--color-inactive-subtle); }
+.matrix td.none { color: var(--color-text-secondary); }
+.matrix td.none :is(.detail, small) { visibility: hidden; }
 .matrix .ratio { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: .5rem; font-size: var(--text-ratio); font-weight: 700; }
 .matrix .ratio small { font-size: var(--text-caption); font-weight: 600; }
 .matrix td.red small { color: var(--color-danger-text); }
 .matrix td.green small { color: var(--color-success-text); }
 .matrix .detail { display: block; font-size: var(--text-small); color: var(--color-text-on-tint); }
-.matrix .detail span { white-space: nowrap; margin-right: .35rem; }
+.matrix .detail span { white-space: nowrap; }
+.matrix .counts span:first-child { margin-right: .35rem; }
 .matrix col:first-child { width: 9rem; }
 .matrix th:first-child { padding-left: 0; }
 
@@ -294,7 +349,10 @@ footer p { margin: 0 0 .35rem; }
 @media (max-width: 57em) {
   :root { --poster: url("img/poster-tall.webp"); --poster-place: top / 100% 110%; }
   .poster .wrap { gap: 9rem; }
-  .title { grid-template-columns: minmax(0, 1fr); }
+  .title, .summary { grid-template-columns: minmax(0, 1fr); }
+  .summary h3 { margin-top: 2rem; }
+  .commentary.ghost { display: none; }        /* here the commentary keeps its own height; app.js moves the page to it */
+  .run-log { grid-template-columns: repeat(3, auto); justify-content: start; }
   .title p { max-width: 44ch; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards > div:nth-child(odd) { border-left: 0; padding-left: 0; }
@@ -302,15 +360,26 @@ footer p { margin: 0 0 .35rem; }
 }
 /* Six steps no longer fit in a row; the same width as NARROW in app.js */
 @media (max-width: 51.25em) {
-  .flow { grid-template-columns: minmax(0, 1fr); row-gap: .5rem; }
-  .flow button { min-height: 2.9rem; display: grid; grid-template-columns: 12rem minmax(0, 1fr); align-items: center; gap: .75rem; }
+  .flow, .flow[data-open] { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: .5rem; }
+  .flow::before { display: none; }           /* the steps are a list here: each opens to its own height, below its button */
+  .flow li { display: block; }
+  .flow button { height: auto; min-height: 2.9rem; display: grid; grid-template-columns: 12rem minmax(0, 1fr); align-items: center; gap: .75rem; }
+  .flow button[aria-expanded="true"] { background: var(--color-accent-solid); border-color: var(--color-accent-solid); }
+  .flow button[aria-expanded="true"] :is(b, span) { transition-delay: 0s; }
   .flow li button::after { display: none; }
-  .flow .panel { margin: .25rem 0 .5rem; }
+  .flow li .panel, .flow li:has(~ li > button[aria-expanded="true"]) .panel { display: grid; grid-template-rows: 0fr; translate: none; transition: grid-template-rows var(--travel) var(--glide), opacity 150ms ease-out, visibility 0s var(--travel); }
+  .flow button[aria-expanded="true"] + .panel { grid-template-rows: 1fr; transition: grid-template-rows var(--travel) var(--glide), opacity 300ms ease-out, visibility 0s; }
+  .panel > div { min-height: 0; overflow: clip; padding-top: 0; }
+  .panel > div::before { content: ""; display: block; height: .75rem; }
   .run-log { grid-template-columns: repeat(2, auto); }
   .run-log > div:first-child { grid-column: 1 / -1; }
-  .matrix col:first-child { width: 5.9rem; }
-  .matrix :is(th, td) { padding-inline: .35rem; }
+  .matrix col:first-child { width: 6.2rem; }
+  .matrix :is(th, td) { padding-inline: .35rem .2rem; }
   .matrix .ratio { flex-direction: column; }      /* beside the ratio, some flags fit and others do not */
+}
+/* "A 9,577  E 8,884.5" no longer fits on one line of a cell. Two lines in every cell, so that the table keeps its height in every month */
+@media (max-width: 45em) {
+  .matrix .counts span { display: block; margin-right: 0; }
 }
 /* An interval such as 132.3% to 188.1% no longer fits on one line of a cell: the phone layout */
 @media (max-width: 41.25em) {
@@ -324,14 +393,14 @@ footer p { margin: 0 0 .35rem; }
   .run-log { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1rem; }
   .segmented { width: 100%; }
   .segmented legend { width: 4.2rem; }
-  .segmented label { flex: 1; text-align: center; }
+  .choice { flex: 1; }
   .segmented span { padding-inline: .4rem; }
   .field { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); align-items: center; width: 100%; }
   .field select { margin: 0; min-width: 0; }
   .matrix th { padding: .4rem .3rem; font-size: var(--text-caption); }
   .matrix thead th { padding-right: 0; font-size: var(--text-micro); }
   .matrix td { padding: .4rem .35rem; }
-  .matrix col:first-child { width: 4.9rem; }
+  .matrix col:first-child { width: 5.2rem; }
   .matrix .ratio { font-size: var(--text-body); }
   .matrix .detail { font-size: var(--text-micro); line-height: 1.4; }
   .checks thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }      /* still read out */
@@ -353,7 +422,9 @@ footer p { margin: 0 0 .35rem; }
   .cards > div, .cards > div:nth-child(n) { padding: .7rem 0; border-left: 0; }
   .cards > div + div { border-top: 1px solid var(--color-separator); }
   .flow button { display: flex; flex-direction: row; justify-content: space-between; }
+  .flow button b { flex: none; max-width: 52%; }        /* a figure wraps before a short name does */
   .flow button span { text-align: right; }
+  .matrix .detail span { display: block; }              /* the interval too: two lines in every cell */
 }
 /* Four figures and a product name no longer fit side by side: the name moves above its row */
 @media (max-width: 24em) {
@@ -372,6 +443,8 @@ footer p { margin: 0 0 .35rem; }
   .month-picker button:hover:not([aria-disabled="true"]):not(:active) { background: var(--color-bg-hover); }
   .flow button:hover { border-color: var(--color-border-hover); }
   .segmented input:not(:checked):hover + span { background: var(--color-bg-hover); }
+  #next:not([aria-disabled="true"]):hover:not(:active)::before { translate: 2px 0; }
+  #previous:not([aria-disabled="true"]):hover:not(:active)::before { translate: -2px 0; }
   .download:hover:not(:active) { background: var(--color-bg-hover); }
   .download.main:hover:not(:active) { background: var(--color-accent-solid-hover); }
 }
@@ -382,13 +455,15 @@ footer p { margin: 0 0 .35rem; }
   .legend { padding: .25rem .5rem; }
   .month-picker button::before, .flow button::after, summary::before { forced-color-adjust: none; background: CanvasText !important; }
   .month-picker button[aria-disabled="true"]::before { background: GrayText !important; }
+  .choice::before, .flow::before { display: none; }
   .segmented input:checked + span, .flow button[aria-expanded="true"], .flow button[aria-expanded="true"] span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
 /* Browsers leave out backgrounds when printing, so the title takes the colour of the text */
 @media print {
   .toolbar { position: static; --color-text-secondary: var(--neutral-600); }
   .toolbar, .poster, .title p { color: var(--color-text-primary); }
-  .segmented input:checked + span, .flow button[aria-expanded="true"] { print-color-adjust: exact; }
+  .choice::before, .flow::before, .flow button[aria-expanded="true"] { print-color-adjust: exact; }
+  .ghost { display: none; }
   .poster { min-height: 0; background: none; }
   .poster .wrap { gap: 1.5rem; }
 }

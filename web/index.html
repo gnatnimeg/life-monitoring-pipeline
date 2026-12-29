@@ -35,80 +35,84 @@
       <p>One Python command checks the policy data, compares deaths and lapses with the assumptions,
         reconciles the reserve, and writes the Excel report and this page.</p>
     </div>
-    <dl class="cards" id="cards"></dl>
+    <div class="steady"><dl class="cards" id="cards"></dl></div>
   </div>
 </header>
 
 <main class="wrap">
 
-<section aria-labelledby="commentary-title">
-  <h2 id="commentary-title">Commentary</h2>
-  <ul class="commentary" id="commentary"></ul>
-  <p class="note">Written by fixed rules, not by AI. A segment is reported only if it is significant year to date and in at
-    least two months in a row.</p>
+<section class="summary" aria-labelledby="commentary-title">
+  <div>
+    <h2 id="commentary-title">Commentary</h2>
+    <p class="note">Written by fixed rules, not by AI. A segment is reported only if it is significant year to date and in at
+      least two months in a row.</p>
+    <div class="steady" id="commentary-box"><ul class="commentary" id="commentary"></ul></div>
+  </div>
+  <div>
+    <h3>Last run</h3>
+    <div class="steady"><dl class="run-log" id="run-log"></dl></div>
+  </div>
 </section>
 
 <section aria-labelledby="how-title">
   <h2 id="how-title">How it works</h2>
   <p class="lead">Each step uses the result of the one before it. The figures are for <span
     class="period-name"></span>. Open a step for its rule and formula.</p>
-  <ol class="flow" id="flow">
+  <ol class="flow" id="flow" data-open>
     <li><button type="button" aria-expanded="true" aria-controls="step1"><b>Policy data</b><span data-step="data"></span></button>
-      <div class="panel" id="step1">
+      <div class="panel" id="step1"><div>
         <p>An individual life portfolio of about 100,000 policies, with new business every month. Deaths and lapses are
           drawn at random from the assumption tables with a fixed seed, so every run gives the same data.</p>
         <p>Two deviations and a few data errors are inserted on purpose. They are listed under
           <a href="#methodology">Methodology</a>, so you can check that the pipeline finds them.</p>
-      </div></li>
+      </div></div></li>
     <li><button type="button" aria-expanded="false" aria-controls="step2"><b>Data checks</b><span data-step="checks"></span></button>
-      <div class="panel" id="step2" hidden>
+      <div class="panel" id="step2"><div>
         <p>Seven checks run before anything is calculated. Rows that cannot be used are excluded and counted. The policies
           in force must reconcile exactly:</p>
         <p class="formula" data-tex="\text{opening} + \text{new} - \text{deaths} - \text{lapses} - \text{maturities} - \text{closing} = 0">opening + new &minus; deaths &minus; lapses &minus; maturities &minus; closing = 0</p>
-      </div></li>
+      </div></div></li>
     <li><button type="button" aria-expanded="false" aria-controls="step3"><b>Exposure</b><span data-step="exposure"></span></button>
-      <div class="panel" id="step3" hidden>
+      <div class="panel" id="step3"><div>
         <p>How long each policy was at risk. A policy that lapses halfway through the month counts for half the month.</p>
         <p class="formula" data-tex="\text{exposure} = \frac{\text{days in force in the month}}{365}">exposure = days in force in the month / 365</p>
-      </div></li>
+      </div></div></li>
     <li><button type="button" aria-expanded="false" aria-controls="step4"><b>Actual vs expected (A/E)</b><span data-step="ae"></span></button>
-      <div class="panel" id="step4" hidden>
+      <div class="panel" id="step4"><div>
         <p>Expected deaths use the mortality table, expected lapses the lapse table. An A/E of 100% means the experience
           matches the assumption. If the 95% interval includes 100%, the difference may be due to chance.</p>
         <p class="formula" data-tex="E = \sum \text{exposure} \times \mu \quad\allowbreak\text{with}\quad {\mu = -\ln(1 - q)}">E = &Sigma; exposure &times; &mu;, with &mu; = &minus;ln(1 &minus; q)</p>
         <p class="formula" data-tex="\text{95\% interval} = \frac{\chi^2_{2.5\%;\,2A}}{2E} \ \text{ to }\ \frac{\chi^2_{97.5\%;\,2A + 2}}{2E}">95% interval = &chi;&sup2;(2.5%; 2A) / 2E &nbsp;to&nbsp; &chi;&sup2;(97.5%; 2A + 2) / 2E</p>
-      </div></li>
+      </div></div></li>
     <li><button type="button" aria-expanded="false" aria-controls="step5"><b>Reserve</b><span data-step="reserve"></span></button>
-      <div class="panel" id="step5" hidden>
+      <div class="panel" id="step5"><div>
         <p>A net premium reserve for each policy, and the reasons why the total moved during the month. This is not a
           PSAK&nbsp;117 liability. Between policy anniversaries:</p>
         <p class="formula" data-tex="V(t + s) = {(1 - s) \times \bigl(V(t) + P\bigr)} + {s \times V(t + 1)}">V(t + s) = (1 &minus; s) &times; (V(t) + P) + s &times; V(t + 1)</p>
-      </div></li>
+      </div></div></li>
     <li><button type="button" aria-expanded="false" aria-controls="step6"><b>Report</b><span data-step="report"></span></button>
-      <div class="panel" id="step6" hidden>
+      <div class="panel" id="step6"><div>
         <p>The Excel report, the commentary and this page are written from the same tables, so the figures are the same
           everywhere. In the Excel report, the ratios, intervals, flags and totals are live formulas.</p>
         <p><code>python run_monthly.py --all</code></p>
-      </div></li>
+      </div></div></li>
   </ol>
-  <h3>Last run</h3>
-  <dl class="run-log" id="run-log"></dl>
 </section>
 
 <section aria-labelledby="ae-title">
   <h2 id="ae-title">Actual vs expected (A/E)</h2>
   <div class="controls">
-    <fieldset class="segmented"><legend>Study</legend>
+    <fieldset class="segmented"><legend>Study</legend><div class="choice">
       <label><input type="radio" name="study" value="mortality" checked><span>Mortality</span></label>
       <label><input type="radio" name="study" value="lapse"><span>Lapse</span></label>
-    </fieldset>
-    <fieldset class="segmented"><legend>Period</legend>
+    </div></fieldset>
+    <fieldset class="segmented"><legend>Period</legend><div class="choice">
       <label><input type="radio" name="basis" value="ytd" checked><span>Year to date</span></label>
       <label><input type="radio" name="basis" value="month"><span>Single month</span></label>
-    </fieldset>
+    </div></fieldset>
   </div>
 
-  <h3 id="matrix-title"></h3>
+  <div class="steady"><h3 id="matrix-title"></h3></div>
   <table class="matrix" id="matrix" aria-labelledby="matrix-title"></table>
   <p class="note" id="matrix-note"></p>
   <ul class="flags" aria-label="Meaning of the flags">
@@ -118,7 +122,7 @@
     <li><span class="flag grey">Grey</span> fewer than 5 expected, too little data</li>
   </ul>
 
-  <h3 id="trend-title"></h3>
+  <div class="steady"><h3 id="trend-title"></h3></div>
   <div class="controls" id="segment-controls">
     <label class="field">Product <select id="product"><option value="All">All products</option><option>Term Life</option><option>Whole Life</option><option>Endowment</option></select></label>
     <label class="field">Channel <select id="channel"><option value="All">All channels</option><option>Agency</option><option>Bancassurance</option><option>Digital</option></select></label>
@@ -133,7 +137,7 @@
   </ul>
   <div class="chart"><canvas id="trend" role="img"></canvas></div>
   <p class="problem" id="trend-missing" hidden>The chart could not be loaded. Reload the page, or open the table of figures below.</p>
-  <p class="note" id="trend-note"></p>
+  <div class="steady"><p class="note" id="trend-note"></p></div>
   <details class="numbers"><summary>Show the figures in a table</summary>
     <div class="scroll" tabindex="0" role="region" aria-label="Trend figures"><table id="trend-table"></table></div>
   </details>
@@ -142,22 +146,22 @@
 <section aria-labelledby="reserve-title">
   <h2 id="reserve-title">Reserve movement</h2>
   <div class="controls">
-    <fieldset class="segmented"><legend>Period</legend>
+    <fieldset class="segmented"><legend>Period</legend><div class="choice">
       <label><input type="radio" name="period" value="month" checked><span>Single month</span></label>
       <label><input type="radio" name="period" value="ytd"><span>Year to date</span></label>
-    </fieldset>
+    </div></fieldset>
   </div>
-  <h3 id="reserve-chart-title"></h3>
+  <div class="steady"><h3 id="reserve-chart-title"></h3></div>
   <div class="chart" id="waterfall-box"><canvas id="waterfall" role="img"></canvas></div>
   <p class="problem" id="waterfall-missing" hidden>The chart could not be loaded. Reload the page, or see the Reserve_Movement sheet in
     the Excel report.</p>
   <p class="note">The axis does not start at zero, so that the movements are visible.</p>
-  <p class="check-line" id="reserve-check"></p>
+  <div class="steady"><p class="check-line" id="reserve-check"></p></div>
 </section>
 
 <section id="quality" aria-labelledby="quality-title">
   <h2 id="quality-title">Data quality</h2>
-  <table class="checks" id="checks" aria-labelledby="quality-title"></table>
+  <div class="steady"><table class="checks" id="checks" aria-labelledby="quality-title"></table></div>
 </section>
 
 <section aria-labelledby="data-title">
