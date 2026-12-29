@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from ae import ae_table, garwood
-from generate_data import Assumptions, simulate
+from generate_data import Assumptions, load_config, simulate
 
 
 @pytest.mark.parametrize("count, low, high", [   # exact 95% Poisson limits, standard tables
@@ -24,11 +24,18 @@ def test_covers_the_truth_at_least_95_percent_of_the_time(expected):
     assert ((low <= 1) & (1 <= high)).mean() >= 0.947      # 95% less simulation noise
 
 
-def test_simulation_without_deviations_is_centred_on_100_percent(small_cfg):
-    small_cfg["deviations"] = []
-    assume = Assumptions(small_cfg)
-    policies, events, _ = simulate(small_cfg, assume)
-    table = ae_table(policies, events, "2026-12", small_cfg, assume)
+def test_simulation_without_deviations_is_centred_on_100_percent():
+    """Full size on purpose: with 5,000 policies a 5% error in the lapse rate goes unnoticed."""
+    cfg = load_config()
+    cfg["deviations"] = []
+    assume = Assumptions(cfg)
+    policies, events, _ = simulate(cfg, assume)
+    table = ae_table(policies, events, "2026-12", cfg, assume)
+    table["covered"] = (table["ci_low"] <= 1) & (1 <= table["ci_high"])
+
     total = table[(table["slice"] == "total") & (table["basis"] == "ytd") & (table["month"] == "2026-12")]
-    assert len(total) == 2
-    assert ((total["ci_low"] <= 1) & (1 <= total["ci_high"])).all()
+    assert len(total) == 2 and total["covered"].all()
+    # 9 product x channel cells x 12 months: about 95% covered, less simulation noise
+    cells = table[(table["slice"] == "product_channel") & (table["basis"] == "month")]
+    share = cells.groupby("decrement")["covered"].agg(["size", "mean"])
+    assert (share["size"] == 108).all() and (share["mean"] >= 0.90).all()

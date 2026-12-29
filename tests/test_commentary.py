@@ -2,7 +2,9 @@
 import pandas as pd
 import pytest
 
+from ae import ae_table
 from commentary import MAX_SENTENCES, find_sources, write_commentary
+from generate_data import Assumptions, load_config, simulate
 
 FLAGS = {"confidence_level": 0.95, "min_expected": 5, "credibility_z": 1.645, "credibility_k": 0.05,
          "finding_consecutive_months": 2}
@@ -84,3 +86,18 @@ def test_findings_are_sorted_by_amount_and_limited_to_five_sentences():
      "The data checks found 1 row with a problem (C01); see the Data_Checks sheet.")])
 def test_data_sentence(checks, expected):
     assert write_commentary(cells(lambda m, p, c: 1.0), checks, MONTHS[-1], FLAGS)[-1] == expected
+
+
+def test_the_built_in_deviations_are_found_and_nothing_else():
+    """The whole chain on the real settings: simulate, measure A/E, name the source."""
+    cfg = load_config()
+    assume = Assumptions(cfg)
+    policies, events, _ = simulate(cfg, assume)
+    ae = ae_table(policies, events, "2026-12", cfg, assume)
+    ae = ae[(ae["basis"] == "month") & (ae["slice"] == "product_channel")]
+
+    def found(study, until):
+        return names(ae[(ae["decrement"] == study) & (ae["month"] <= until)], cfg["flags"])
+
+    assert (found("mortality", "2026-06"), found("lapse", "2026-06")) == ([], [])      # both start in July
+    assert (found("mortality", "2026-12"), found("lapse", "2026-12")) == (["Term Life"], ["Bancassurance"])

@@ -2,8 +2,8 @@
 
 **All data in this repository is synthetic.** No real policyholder or company data is used.
 
-Work in progress. Stages 1-7 (synthetic data, data quality checks, exposure and A/E, reserves,
-Excel report, automatic commentary, web dashboard) are in place:
+Work in progress. Stages 1-8 (synthetic data, data quality checks, exposure and A/E, reserves,
+Excel report, automatic commentary, web dashboard, tests) are in place:
 
 ```
 pip install -r requirements.txt

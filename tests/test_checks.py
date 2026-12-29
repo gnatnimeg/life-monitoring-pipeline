@@ -109,8 +109,10 @@ def test_c06_fails_when_an_event_is_booked_in_the_wrong_month(tiny):
     assert row(table, "C06")["status"] == "FAIL"
 
 
-def test_c07_flags_a_wrong_claim_amount(tiny):
+@pytest.mark.parametrize("case, policy, amount", [
+    ("death underpaid", "A", 90), ("death overpaid", "A", 110), ("claim paid on a lapse", "B", 50)])
+def test_c07_flags_a_wrong_claim_amount(tiny, case, policy, amount):
     policies, events = tiny
-    events.loc[0, "claim_amount"] = 90
+    events.loc[events["policy_id"] == policy, "claim_amount"] = amount
     _, _, table = run_checks(policies, events, "2026-03")
-    assert row(table, "C07")[["rows_affected", "status", "example_policy_ids"]].tolist() == [1, "WARN", "A"]
+    assert row(table, "C07")[["rows_affected", "status", "example_policy_ids"]].tolist() == [1, "WARN", policy]
