@@ -157,5 +157,8 @@ one made at least one test fail.
 - A lapse only releases the reserve. In practice a surrender value would usually be paid.
 - The simulated experience follows the same tables as the assumptions, apart from the two deviations.
   Real experience would not fit this well.
+- New business is higher than a portfolio of this size would normally have: about 29,000 new policies in
+  2026, against an estimated 12,500 in 2025, so the policies in force grow by 17% in the year. A/E is
+  not distorted, because expected events follow each policy's own exposure, age and policy year.
 - Out of scope for now: real data, morbidity, unit-linked business, reinsurance, and uploading a CSV
   file on the web page.

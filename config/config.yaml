@@ -50,11 +50,13 @@ portfolio:
     # Whole Life covers to whole_life_end_age
   max_expiry_age: 80
   whole_life_end_age: 100
-  # annual premium = SA * rate_at_35 * exp(age_slope * (issue_age - 35)); illustrative only
+  # annual premium = SA * rate_at_35 * exp(age_slope * (issue_age - 35)); illustrative only,
+  # no result uses it. The Endowment rate depends on the term, because the sum assured is paid at
+  # maturity: each rate is about 1.2 times the net premium at age 35 and 6% interest.
   premium:
     Term Life:  {rate_at_35: 0.004, age_slope: 0.060}
     Whole Life: {rate_at_35: 0.014, age_slope: 0.040}
-    Endowment:  {rate_at_35: 0.055, age_slope: 0.008}
+    Endowment:  {rate_at_35: {10: 0.088, 15: 0.050, 20: 0.032}, age_slope: 0.008}
 
 # Deviations deliberately built into the simulated experience.
 # The assumption tables are NOT changed, so A/E should find these.

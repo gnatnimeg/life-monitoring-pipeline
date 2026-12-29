@@ -117,13 +117,16 @@ def make_policies(rng, n, cfg, issue_dates):
     rate = np.zeros(n)
     for name, prem in pf["premium"].items():
         mask = product == name
-        rate[mask] = prem["rate_at_35"] * np.exp(prem["age_slope"] * (age[mask] - 35))
         if name in pf["term_years"]:
             options = np.array(pf["term_years"][name])
             drawn = rng.choice(options, size=mask.sum())
             room = pf["max_expiry_age"] - age[mask]
             longest = options[np.searchsorted(options, room, side="right") - 1]
             term[mask] = np.minimum(drawn, longest)
+        at_35 = prem["rate_at_35"]              # one rate, or one for each term
+        if isinstance(at_35, dict):
+            at_35 = pd.Series(at_35)[term[mask]].to_numpy()
+        rate[mask] = at_35 * np.exp(prem["age_slope"] * (age[mask] - 35))
 
     return pd.DataFrame({
         "product": product, "channel": channel, "sex": sex, "issue_date": issue,

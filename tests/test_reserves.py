@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from generate_data import Assumptions, load_config
+from generate_data import Assumptions, load_config, make_policies
 from reserves import PAYS_AT_END, Reserves, reserve_factors
 
 Q = np.array([0.01, 0.02, 0.03])
@@ -77,3 +77,17 @@ def test_prospective_equals_retrospective(assume, product, age, term):
     assert prospective == pytest.approx(rolled, abs=1e-9)
     assert prospective[0] == pytest.approx(0, abs=1e-12) and prospective[-1] == end
     assert prospective.min() > -1e-12
+
+
+def test_every_yearly_premium_is_above_the_net_premium(assume):
+    """No result uses the premium in the data, but it must be enough to pay the benefits."""
+    cfg = load_config()
+    policies = make_policies(np.random.default_rng(1), 20_000, cfg,
+                             lambda channel: np.full(len(channel), np.datetime64("2026-01-01")))
+    policies["ratio"] = policies["annual_premium"] / policies["sum_assured"]
+    lowest = policies.groupby(["product", "sex", "issue_age", "term_years"], as_index=False)["ratio"].min()
+    assert set(lowest["product"]) == set(PAYS_AT_END)
+    for p in lowest.itertuples():
+        q = assume.q[p.sex].loc[p.issue_age:p.issue_age + p.term_years - 1].to_numpy()
+        net_premium = reserve_factors(q, cfg["assumptions"]["valuation_interest"], PAYS_AT_END[p.product])[1]
+        assert p.ratio > net_premium, p
