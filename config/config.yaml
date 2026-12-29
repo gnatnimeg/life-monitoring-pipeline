@@ -80,5 +80,5 @@ data_errors:
   missing_sum_assured: 8        # C04: blank sum_assured
 
 web:                        # shown in the footer of the dashboard
-  author: "Langlang"
+  author: ""                  # empty shows no name
   repository: "https://github.com/gnatnimeg/life-monitoring-pipeline"   # empty hides the link
