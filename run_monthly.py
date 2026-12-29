@@ -3,9 +3,9 @@
     python run_monthly.py --month 2026-12      # one reporting month
     python run_monthly.py --all                # every month in config.yaml
 
-Steps: data checks -> exposure and A/E -> reserves -> commentary -> Excel report. The synthetic data is
-generated first if data/raw/ is empty. Each run is logged, with its duration, in
-output/run_log.json.
+Steps: data checks -> exposure and A/E -> reserves -> commentary -> Excel report -> web files.
+The synthetic data is generated first if data/raw/ is empty. Each run is logged, with its
+duration, in output/run_log.json.
 """
 import json
 import sys
@@ -23,6 +23,7 @@ import make_assumptions  # noqa: E402
 from ae import ae_table  # noqa: E402
 from checks import load_raw, months_from_command_line, run_checks, save_table  # noqa: E402
 from commentary import write_commentary  # noqa: E402
+from export_web import WEB, write_json, write_month, write_site  # noqa: E402
 from generate_data import Assumptions, generate, load_config, month_bounds  # noqa: E402
 from report_excel import report_path, write_report  # noqa: E402
 from reserves import reserve_movement  # noqa: E402
@@ -56,6 +57,7 @@ def run_month(month):
         save_table(name, month, table)
     path = write_report(report_path(month), month, cfg, assume, policies, events, checks, ae, reserves,
                         commentary)
+    write_month(month, path, policies, events, checks, ae, reserves, commentary)
 
     return {
         "month": month,
@@ -71,25 +73,39 @@ def run_month(month):
     }
 
 
+def update_log(lines, seconds):
+    """Add this run to output/run_log.json and the copy for the web page.
+
+    Months that were not run keep their earlier line.
+    """
+    path = ROOT / "output/run_log.json"
+    run_at = datetime.now().astimezone().isoformat(timespec="seconds")
+    earlier = json.loads(path.read_text(encoding="utf-8")).get("months", {}) if path.exists() else {}
+    log = {"last_run": {"run_at": run_at, "months": len(lines), "seconds": seconds},
+           "months": dict(sorted({**earlier, **{x["month"]: {**x, "run_at": run_at} for x in lines}}.items()))}
+    path.write_text(json.dumps(log, indent=2) + "\n", encoding="utf-8", newline="\n")
+    write_json(WEB / "data/run_log.json", log)
+
+
 def main():
     months = months_from_command_line("Run the monthly monitoring pipeline.")
     started = perf_counter()
-    prepare_inputs(load_config())
+    cfg = load_config()
+    prepare_inputs(cfg)
     if len(months) == 1:
         log = [run_month(months[0])]
     else:
         with ProcessPoolExecutor(max_workers=WORKERS) as pool:
             log = list(pool.map(run_month, months))
+    write_site(cfg, *load_raw())
     seconds = round(perf_counter() - started, 1)
+    update_log(log, seconds)
 
     for line in log:
         result = "FAIL - do not use" if line["checks_failed"] else "ok"
         print(f"{line['month']}  {line['seconds']:5.1f} s  {line['checks_run']} checks, "
               f"{line['rows_with_a_problem']} rows with a problem, in-force {result}  -> {line['report']}")
     print(f"Finished {len(log)} month(s) in {seconds} seconds.")
-    (ROOT / "output/run_log.json").write_text(json.dumps(
-        {"run_at": datetime.now().astimezone().isoformat(timespec="seconds"), "seconds": seconds, "months": log},
-        indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

@@ -16,6 +16,7 @@ FAIL = the in-force does not reconcile, so the month's figures cannot be trusted
 A failed check is reported; it never stops the program.
 """
 import argparse
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -46,6 +47,11 @@ def inforce_count(policies, events, at):
     return int(((policies["issue_date"] < at) & ~(exit_date < at)).sum())
 
 
+def minus_signs(detail):
+    """A detail as printed in the report and on the page. The CSV keeps the hyphen, which every program can read."""
+    return re.sub(r"(?<!\S)-(?=[ \d])", "−", detail)
+
+
 def result(code, check, ids, detail, affected=None, if_found="WARN"):
     """One line of the check table. `ids` are the policy_ids of the affected rows."""
     affected = len(ids) if affected is None else affected
@@ -59,7 +65,7 @@ def clean(policies, events, month_end):
     # C01 - keep the first row of each policy
     repeated = policies["policy_id"].duplicated()
     c01 = result("C01", "Duplicate policy", policies.loc[repeated, "policy_id"],
-                 "First row kept, repeats dropped")
+                 "First row kept, repeats excluded")
     policies = policies[~repeated]
 
     # C02, C04 - drop the policy together with its events
@@ -69,7 +75,7 @@ def clean(policies, events, month_end):
                  "Policy and its events excluded")
     blank = policies[REQUIRED].isna()
     has_blank = blank.any(axis=1)
-    per_column = ", ".join(f"{column} {n}" for column, n in blank.sum().items() if n)
+    per_column = ", ".join(f"{n} without {column}" for column, n in blank.sum().items() if n)
     c04 = result("C04", "Missing value", policies.loc[has_blank, "policy_id"],
                  "Policy and its events excluded" + (f" ({per_column})" if per_column else ""))
     dropped = policies.loc[bad_age | has_blank, "policy_id"]
@@ -91,8 +97,12 @@ def clean(policies, events, month_end):
                  "Earliest event kept")
     events = events[~extra]
 
+    rows = [c01, c02, c03, c04, c05]
+    for row in rows:
+        if row["status"] == "PASS":
+            row["detail"] = "Nothing found"          # so the table does not report an exclusion that never happened
     policies = policies.astype({"sum_assured": "int64"})
-    return policies, events, [c01, c02, c03, c04, c05]
+    return policies, events, rows
 
 
 def inforce_movement(policies, events, month):

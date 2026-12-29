@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly life insurance monitoring (synthetic data)</title>
+<meta name="description" content="Actual vs expected deaths and lapses, data checks and reserve movement for a synthetic life insurance portfolio, produced every month by one Python command.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230F4A96'/%3E%3Cpath d='M3 11l3-4 3 2 4-5' fill='none' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#summary">Skip to the results</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1>Monthly life insurance monitoring</h1>
+    <p>One Python command checks the policy data, compares deaths and lapses with the assumptions,
+      reconciles the reserve, and writes the Excel report and this page.</p>
+  </div>
+</header>
+
+<section class="toolbar" aria-label="Reporting month">
+  <div class="wrap">
+    <label for="month">Reporting month</label>
+    <div class="month-picker">
+      <button type="button" id="previous" aria-label="Previous month"></button>
+      <select id="month"></select>
+      <button type="button" id="next" aria-label="Next month"></button>
+    </div>
+    <span class="synthetic">Synthetic data</span>
+  </div>
+  <p id="problem" class="problem wrap" role="alert"></p>
+</section>
+<p id="status" class="visually-hidden" role="status"></p>
+<noscript><p class="problem wrap">This page needs JavaScript to show the figures.</p></noscript>
+
+<main class="wrap">
+
+<section aria-labelledby="how-title">
+  <h2 id="how-title">How it works</h2>
+  <p class="lead">Each step uses the result of the one before it. The figures are for <span
+    class="period-name"></span>. Open a step for its rule and formula.</p>
+  <ol class="flow" id="flow">
+    <li><button type="button" aria-expanded="true" aria-controls="step1"><b>Policy data</b><span data-step="data"></span></button>
+      <div class="panel" id="step1">
+        <p>An individual life portfolio of about 100,000 policies, with new business every month. Deaths and lapses are
+          drawn at random from the assumption tables with a fixed seed, so every run gives the same data.</p>
+        <p>Two deviations and a few data errors are inserted on purpose. They are listed under
+          <a href="#methodology">Methodology</a>, so you can check that the pipeline finds them.</p>
+      </div></li>
+    <li><button type="button" aria-expanded="false" aria-controls="step2"><b>Data checks</b><span data-step="checks"></span></button>
+      <div class="panel" id="step2" hidden>
+        <p>Seven checks run before anything is calculated. Rows that cannot be used are excluded and counted. The policies
+          in force must reconcile exactly:</p>
+        <p class="formula">opening + new &minus; deaths &minus; lapses &minus; maturities &minus; closing = 0</p>
+      </div></li>
+    <li><button type="button" aria-expanded="false" aria-controls="step3"><b>Exposure</b><span data-step="exposure"></span></button>
+      <div class="panel" id="step3" hidden>
+        <p>How long each policy was at risk. A policy that lapses halfway through the month counts for half the month.</p>
+        <p class="formula">exposure = days in force in the month / 365</p>
+      </div></li>
+    <li><button type="button" aria-expanded="false" aria-controls="step4"><b>Actual vs expected (A/E)</b><span data-step="ae"></span></button>
+      <div class="panel" id="step4" hidden>
+        <p>Expected deaths use the mortality table, expected lapses the lapse table. An A/E of 100% means the experience
+          matches the assumption. If the 95% interval includes 100%, the difference may be due to chance.</p>
+        <p class="formula">E = &Sigma; exposure &times; &mu;, with &mu; = &minus;ln(1 &minus; q)</p>
+        <p class="formula">95% interval = &chi;&sup2;(2.5%; 2A) / 2E &nbsp;to&nbsp; &chi;&sup2;(97.5%; 2A + 2) / 2E</p>
+      </div></li>
+    <li><button type="button" aria-expanded="false" aria-controls="step5"><b>Reserve</b><span data-step="reserve"></span></button>
+      <div class="panel" id="step5" hidden>
+        <p>A net premium reserve for each policy, and the reasons why the total moved during the month. This is not a
+          PSAK&nbsp;117 liability. Between policy anniversaries:</p>
+        <p class="formula">V(t + s) = (1 &minus; s) &times; (V(t) + P) + s &times; V(t + 1)</p>
+      </div></li>
+    <li><button type="button" aria-expanded="false" aria-controls="step6"><b>Report</b><span data-step="report"></span></button>
+      <div class="panel" id="step6" hidden>
+        <p>The Excel report, the commentary and this page are written from the same tables, so the figures are the same
+          everywhere. In the Excel report, the ratios, intervals, flags and totals are live formulas.</p>
+        <p><code>python run_monthly.py --all</code></p>
+      </div></li>
+  </ol>
+  <h3>Last run</h3>
+  <dl class="run-log" id="run-log"></dl>
+</section>
+
+<section id="summary" aria-labelledby="summary-title">
+  <h2 id="summary-title">Summary, <span class="month-name"></span></h2>
+  <dl class="cards" id="cards"></dl>
+  <h3>Commentary</h3>
+  <ul class="commentary" id="commentary"></ul>
+  <p class="note">Written by fixed rules, not by AI. A segment is reported only if it is significant year to date and in at
+    least two months in a row.</p>
+</section>
+
+<section aria-labelledby="ae-title">
+  <h2 id="ae-title">Actual vs expected (A/E)</h2>
+  <div class="controls">
+    <fieldset class="segmented"><legend>Study</legend>
+      <label><input type="radio" name="study" value="mortality" checked><span>Mortality</span></label>
+      <label><input type="radio" name="study" value="lapse"><span>Lapse</span></label>
+    </fieldset>
+    <fieldset class="segmented"><legend>Period</legend>
+      <label><input type="radio" name="basis" value="ytd" checked><span>Year to date</span></label>
+      <label><input type="radio" name="basis" value="month"><span>Single month</span></label>
+    </fieldset>
+  </div>
+
+  <h3 id="matrix-title"></h3>
+  <table class="matrix" id="matrix" aria-labelledby="matrix-title"></table>
+  <p class="note" id="matrix-note"></p>
+  <ul class="flags" aria-label="Meaning of the flags">
+    <li><span class="flag red">Red</span> significantly above 100%</li>
+    <li><span class="flag green">Green</span> significantly below 100%</li>
+    <li><span class="flag normal">Normal</span> the interval includes 100%</li>
+    <li><span class="flag grey">Grey</span> fewer than 5 expected, too little data</li>
+  </ul>
+
+  <h3 id="trend-title"></h3>
+  <div class="controls" id="segment-controls">
+    <label class="field">Product <select id="product"><option value="All">All products</option><option>Term Life</option><option>Whole Life</option><option>Endowment</option></select></label>
+    <label class="field">Channel <select id="channel"><option value="All">All channels</option><option>Agency</option><option>Bancassurance</option><option>Digital</option></select></label>
+  </div>
+  <ul class="legend" aria-hidden="true">
+    <li><svg width="26" height="12"><path d="M1 6h24" stroke="currentColor" stroke-width="2"/><circle cx="13" cy="6" r="4" fill="currentColor"/></svg>A/E</li>
+    <li data-flag="red"><svg width="26" height="14"><path d="M13 0l7 7-7 7-7-7z" fill="currentColor"/></svg>Red</li>
+    <li data-flag="green"><svg width="26" height="12"><path d="M13 1l6 10H7z" fill="currentColor"/></svg>Green</li>
+    <li data-flag="grey"><svg width="26" height="12"><circle cx="13" cy="6" r="4" fill="currentColor"/></svg>Grey</li>
+    <li class="interval"><svg width="26" height="12"><rect width="26" height="12" fill="currentColor"/></svg>95% interval</li>
+    <li class="reference"><svg width="26" height="12"><path d="M0 6h26" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/></svg>Expected = 100%</li>
+  </ul>
+  <div class="chart"><canvas id="trend" role="img"></canvas></div>
+  <p class="problem" id="trend-missing" hidden>The chart could not be loaded. Reload the page, or open the table of figures below.</p>
+  <p class="note" id="trend-note"></p>
+  <details class="numbers"><summary>Show the figures in a table</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label="Trend figures"><table id="trend-table"></table></div>
+  </details>
+</section>
+
+<section aria-labelledby="reserve-title">
+  <h2 id="reserve-title">Reserve movement</h2>
+  <div class="controls">
+    <fieldset class="segmented"><legend>Period</legend>
+      <label><input type="radio" name="period" value="month" checked><span>Single month</span></label>
+      <label><input type="radio" name="period" value="ytd"><span>Year to date</span></label>
+    </fieldset>
+  </div>
+  <h3 id="reserve-chart-title"></h3>
+  <div class="chart" id="waterfall-box"><canvas id="waterfall" role="img"></canvas></div>
+  <p class="problem" id="waterfall-missing" hidden>The chart could not be loaded. Reload the page, or see the Reserve_Movement sheet in
+    the Excel report.</p>
+  <p class="note">The axis does not start at zero, so that the movements are visible.</p>
+  <p class="check-line" id="reserve-check"></p>
+</section>
+
+<section id="quality" aria-labelledby="quality-title">
+  <h2 id="quality-title">Data quality</h2>
+  <table class="checks" id="checks" aria-labelledby="quality-title"></table>
+</section>
+
+<section aria-labelledby="data-title">
+  <h2 id="data-title">Data and downloads</h2>
+  <p class="lead" id="data-size"></p>
+  <div class="downloads" id="downloads"></div>
+  <h3>First 20 rows</h3>
+  <div class="scroll" tabindex="0" role="region" aria-label="First 20 rows of the data"><table class="preview" id="preview"></table></div>
+  <details class="numbers"><summary>What each column means</summary><dl class="dictionary" id="dictionary"></dl></details>
+</section>
+
+<section id="methodology" aria-labelledby="method-title">
+  <h2 id="method-title">Methodology</h2>
+  <h3>Deviations inserted on purpose</h3>
+  <p>The assumption tables were not changed, so the commentary should report these two and nothing else. A finding needs
+    two months in a row, so neither can appear before its second month. A single cell can still be red or green by chance.</p>
+  <ul id="deviations"></ul>
+  <h3>Data errors inserted on purpose</h3>
+  <ul id="data-errors"></ul>
+  <h3>Assumptions</h3>
+  <dl class="dictionary" id="assumptions"></dl>
+  <h3>Method and limitations</h3>
+  <div id="methods"></div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><span id="author"></span>AI-assisted development. All data is synthetic; no real policyholder or company data is used.</p>
+    <p><span id="updated"></span><a id="repository" hidden>Source code on GitHub</a></p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js"
+  integrity="sha384-QNblkbyxBIEDBeWMlGbRmPym07awAt0w3j/IL6gBfgQ85NJYarUUYonyyUpT8zPS" crossorigin="anonymous"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -115,7 +115,8 @@ def data_sentence(checks):
     problems = checks[(checks["status"] != "PASS") & (checks["code"] != "C06")]
     if problems.empty:
         return "All data checks passed."
-    return (f"The data checks found {problems['rows_affected'].sum():,} rows with a problem "
+    rows = problems["rows_affected"].sum()
+    return (f"The data checks found {rows:,} {'row' if rows == 1 else 'rows'} with a problem "
             f"({join(problems['code'].tolist())}); see the Data_Checks sheet.")
 
 

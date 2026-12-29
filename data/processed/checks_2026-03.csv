@@ -1,8 +1,8 @@
 code,check,rows_affected,status,detail,example_policy_ids
-C01,Duplicate policy,9,WARN,"First row kept, repeats dropped",P0012949;P0014347;P0021260;P0030332;P0039345
+C01,Duplicate policy,9,WARN,"First row kept, repeats excluded",P0012949;P0014347;P0021260;P0030332;P0039345
 C02,Implausible age,5,WARN,Policy and its events excluded,P0003317;P0006731;P0015360;P0059991;P0068217
-C03,Event before issue date,0,PASS,"Event excluded, policy kept in force",
-C04,Missing value,7,WARN,Policy and its events excluded (sum_assured 7),P0005674;P0013370;P0045151;P0054720;P0065919
-C05,More than one terminal event,0,PASS,Earliest event kept,
+C03,Event before issue date,0,PASS,Nothing found,
+C04,Missing value,7,WARN,Policy and its events excluded (7 without sum_assured),P0005674;P0013370;P0045151;P0054720;P0065919
+C05,More than one terminal event,0,PASS,Nothing found,
 C06,In-force reconciliation,0,PASS,"102,257 opening + 2,648 new - 18 deaths - 667 lapses - 207 maturities - 104,013 closing = 0",
 C07,Claim reconciliation,0,PASS,"Claims 5,780,000,000 - sum assured of deaths 5,780,000,000 = 0",

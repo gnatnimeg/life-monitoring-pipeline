@@ -13,7 +13,7 @@ import pandas as pd
 import xlsxwriter
 from xlsxwriter.utility import xl_rowcol_to_cell as cell
 
-from checks import inforce_movement
+from checks import inforce_movement, minus_signs
 from generate_data import DAY, ROOT, month_bounds
 from reserves import MOVEMENT
 
@@ -34,21 +34,25 @@ CENTRED_COLUMNS = {"Flag", "Flag YTD", "Status", "Month"}
 COUNT, DECIMAL, PERCENT, RATIO = "#,##0", "#,##0.0", "0.0%", "0.00"
 MILLION, BILLION = "#,##0.0,,", "#,##0.0,,,;(#,##0.0,,,);0.0"
 
+# Which check finds each of the data errors in config.yaml
+FOUND_BY = {"duplicate_policy": "C01", "negative_issue_age": "C02", "age_over_100": "C02",
+            "event_before_issue": "C03", "missing_sum_assured": "C04"}
+
 METHODOLOGY = [
     ("Data", "All policies and events are synthetic, generated with a fixed random seed. No real policyholder "
-             "or company data is used. Deviations and data errors were inserted on purpose and are listed on the "
-             "Assumptions sheet, so the reader can check that the pipeline finds them."),
-    ("Data checks", "C01-C05 look at all data received up to the reporting month and remove what cannot be used. "
+             "or company data is used. Deviations and data errors were inserted on purpose and are listed with "
+             "the assumptions, so the reader can check that the pipeline finds them."),
+    ("Data checks", "C01–C05 look at all data received up to the reporting month and exclude what cannot be used. "
                     "C06 and C07 reconcile the in-force and the claims of the reporting month. A policy whose event "
                     "is dated before its issue date stays in force until the date is corrected."),
     ("Exposure", "Central exposure in policy-years: days active in the month / 365. Deaths and lapses count up to and "
                  "including the event date, maturities up to the day before. Age (last birthday) and policy year are "
                  "read at the first active day of each month."),
-    ("Expected events", "Deaths: sum of exposure x mu, with mu = -ln(1 - q). Lapses: sum of exposure x nu, with "
-                        "nu = -ln(1 - w). This assumes a constant force of decrement within the year. Amounts are "
+    ("Expected events", "Deaths: sum of exposure × μ, with μ = −ln(1 − q). Lapses: sum of exposure × ν, with "
+                        "ν = −ln(1 − w). This assumes a constant force of decrement within the year. Amounts are "
                         "weighted by sum assured."),
-    ("Confidence interval", "Exact 95% Poisson (Garwood) interval for A/E by count: chi2(2.5%; 2A) / 2E to "
-                            "chi2(97.5%; 2A + 2) / 2E. There is no interval for A/E by amount, because claim sizes "
+    ("Confidence interval", "Exact 95% Poisson (Garwood) interval for A/E by count: χ²(2.5%; 2A) / 2E to "
+                            "χ²(97.5%; 2A + 2) / 2E. There is no interval for A/E by amount, because claim sizes "
                             "vary too and a Poisson interval would be too narrow."),
     ("Flags", "Red: the whole interval is above 100%. Green: the whole interval is below 100%. Grey: too few expected "
               "events to conclude. Normal: the interval includes 100%."),
@@ -61,13 +65,13 @@ METHODOLOGY = [
                    "difference between actual and expected amount."),
     ("Mix effects", "A total, or a cell that cuts across segments, can be red because of one segment inside it. Read "
                     "mortality by product and lapse by channel before drawing a conclusion from a total."),
-    ("Mortality by month", "Mortality by product x channel has fewer than 5 expected deaths a month, so it is shown year "
+    ("Mortality by month", "Mortality by product × channel has fewer than 5 expected deaths a month, so it is shown year "
                            "to date. Monthly mortality is shown for the whole portfolio only."),
-    ("Credibility", "Limited fluctuation credibility: full credibility at n0 = (z / k)^2 claims, Z = min(1, sqrt(A / n0)). "
-                    "Credible A/E = Z x A/E + (1 - Z) x 100%."),
+    ("Credibility", "Limited fluctuation credibility: full credibility at n0 = (z / k)² claims, Z = min(1, √(A / n0)). "
+                    "Credible A/E = Z × A/E + (1 − Z) × 100%."),
     ("Reserves", "Net premium reserve per policy: death benefits at the end of the policy year, level yearly net "
                  "premiums for the whole term. Endowment pays at maturity, Whole Life at age 100. Between anniversaries "
-                 "V(t+s) = (1-s) x (V(t) + P) + s x V(t+1), which includes the unearned net premium."),
+                 "V(t + s) = (1 − s) × (V(t) + P) + s × V(t + 1), which includes the unearned net premium."),
     ("Limitations", "The reserve is not a PSAK 117 liability: no BEL, risk adjustment or CSM, no expenses and no lapse "
                     "assumption. A lapse only releases the reserve, whereas in practice a surrender value would usually "
                     "be paid. Morbidity, unit-linked business and reinsurance are out of scope."),
@@ -382,7 +386,7 @@ class Report:
             ws.write(row, 1, r.check, self.fmt())
             ws.write_number(row, 2, r.rows_affected, self.fmt(COUNT))
             ws.write(row, 3, r.status, self.fmt(align="center"))
-            ws.write(row, 4, r.detail, self.fmt(text_wrap=True))
+            ws.write(row, 4, minus_signs(r.detail), self.fmt(text_wrap=True))
             ws.write(row, 5, r.example_policy_ids.replace(";", ", "), self.fmt(text_wrap=True))
         last = 4 + len(self.checks)
         self.status_colours(ws, 5, last, 3)
@@ -422,7 +426,7 @@ class Report:
         ws.write(row, 0, "Claims for full credibility", self.fmt())
         self.formula(ws, row, 1, "=(credibility_z/credibility_k)^2",
                      (flags["credibility_z"] / flags["credibility_k"]) ** 2, self.fmt(DECIMAL))
-        ws.write(row, 2, "n0 = (z / k)^2", note)
+        ws.write(row, 2, "n0 = (z / k)²", note)
         self.book.define_name("full_credibility", f"=Assumptions!$B${row + 1}")
 
         row += 2
@@ -439,12 +443,10 @@ class Report:
         self.section(ws, row, "Data errors inserted in the raw files (full year)")
         self.header_row(ws, row + 1, ["Error", "Rows", "Found by"], height=None)
         row += 2
-        found_by = {"duplicate_policy": "C01", "negative_issue_age": "C02", "age_over_100": "C02",
-                    "event_before_issue": "C03", "missing_sum_assured": "C04"}
         for name, n in self.cfg["data_errors"].items():
             ws.write(row, 0, name.replace("_", " ").capitalize(), self.fmt())
             ws.write_number(row, 1, n, self.fmt(COUNT, font_color=blue))
-            ws.write(row, 2, found_by[name], note)
+            ws.write(row, 2, FOUND_BY[name], note)
             row += 1
 
         ws.write(3, 4, a["mortality_label"], self.fmt(bold=True, font_color=HEAD))

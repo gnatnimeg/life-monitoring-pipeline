@@ -78,3 +78,7 @@ data_errors:
   age_over_100: 4               # C02: date of birth in the wrong century
   event_before_issue: 6         # C03: lapse dated before issue_date
   missing_sum_assured: 8        # C04: blank sum_assured
+
+web:                        # shown in the footer of the dashboard
+  author: "Langlang"
+  repository: ""            # GitHub address; the link is hidden while this is empty

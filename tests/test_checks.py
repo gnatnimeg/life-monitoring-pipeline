@@ -2,7 +2,7 @@
 import pandas as pd
 import pytest
 
-from checks import load_raw, run_checks
+from checks import load_raw, minus_signs, run_checks
 from generate_data import generate, month_bounds
 
 MONTHS = [f"2026-{m:02d}" for m in range(1, 13)]
@@ -10,6 +10,11 @@ MONTHS = [f"2026-{m:02d}" for m in range(1, 13)]
 
 def row(table, code):
     return table.set_index("code").loc[code]
+
+
+def test_minus_signs_change_subtractions_and_negative_results_only():
+    assert minus_signs("3 opening - 1 deaths - 5 closing = -3") == "3 opening − 1 deaths − 5 closing = −3"
+    assert minus_signs("In-force on 2026-12-31 (8 without sum_assured)") == "In-force on 2026-12-31 (8 without sum_assured)"
 
 
 # ---------- generated data against the answer key ----------
@@ -30,6 +35,7 @@ def test_inserted_errors_are_all_found_every_month(small_cfg, tmp_path):
         clean_policies, clean_events, table = run_checks(policies, events, month)
         for code in ("C01", "C02", "C03", "C04", "C05"):
             assert row(table, code)["rows_affected"] == expected.get(code, 0), (month, code)
+            assert (row(table, code)["detail"] == "Nothing found") == (row(table, code)["rows_affected"] == 0)
         assert row(table, "C06")["status"] == "PASS", month
         assert row(table, "C07")["status"] == "PASS", month
 

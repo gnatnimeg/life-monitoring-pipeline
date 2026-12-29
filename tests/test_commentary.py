@@ -79,6 +79,8 @@ def test_findings_are_sorted_by_amount_and_limited_to_five_sentences():
 @pytest.mark.parametrize("checks, expected", [
     (CHECKS, "All data checks passed."),
     (CHECKS.assign(status=["WARN", "PASS"], rows_affected=[12, 0]),
-     "The data checks found 12 rows with a problem (C01); see the Data_Checks sheet.")])
+     "The data checks found 12 rows with a problem (C01); see the Data_Checks sheet."),
+    (CHECKS.assign(status=["WARN", "PASS"], rows_affected=[1, 0]),
+     "The data checks found 1 row with a problem (C01); see the Data_Checks sheet.")])
 def test_data_sentence(checks, expected):
     assert write_commentary(cells(lambda m, p, c: 1.0), checks, MONTHS[-1], FLAGS)[-1] == expected

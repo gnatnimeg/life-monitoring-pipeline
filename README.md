@@ -2,15 +2,20 @@
 
 **All data in this repository is synthetic.** No real policyholder or company data is used.
 
-Work in progress. Stages 1-6 (synthetic data, data quality checks, exposure and A/E, reserves,
-Excel report, automatic commentary) are in place:
+Work in progress. Stages 1-7 (synthetic data, data quality checks, exposure and A/E, reserves,
+Excel report, automatic commentary, web dashboard) are in place:
 
 ```
 pip install -r requirements.txt
 python run_monthly.py --month 2026-12    # one month: output/Monthly_Monitoring_2026-12.xlsx
 python run_monthly.py --all              # January to December
+python -m http.server 8000 --directory web    # dashboard on http://localhost:8000
 pytest
 ```
+
+The dashboard in `web/` is static: plain HTML, CSS and JavaScript that read the JSON files written by
+`src/export_web.py`. It only formats figures; nothing is calculated in the browser. Chart.js is loaded
+from a CDN with a fixed version and an integrity hash.
 
 Each step can also be run on its own: `src/generate_data.py`, `src/checks.py`, `src/exposure.py`,
 `src/ae.py`, `src/reserves.py` and `src/commentary.py`. In the workbook, A/E, intervals, flags, totals and checks are
